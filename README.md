@@ -1,15 +1,25 @@
 # Kalye (beta)
 
-Manila street frontage for Cities: Skylines II: concrete row buildings of three to five floors, shops below and homes above, some of them half warehouse.
+Manila street frontage for Cities: Skylines II: concrete row buildings of three to seven floors, shops below and homes above, some of them half warehouse.
 They stand on their own. Place them along the street first, then let a settlement such as [Eskinita](https://github.com/archondigital-modding/eskinita) grow behind them.
 
 ![At night](docs/night-street.jpg)
 ![Clubs at night](docs/night-clubs.jpg)
 ![KTV bars at night](docs/night-ktv.jpg)
+![In the game: parking lots, shacks and graffiti at the back](docs/in-game-back.jpg)
+*In the game, with RealVision Decals installed.*
+
 ![Hotels and spas](docs/hotels.jpg)
 ![Sound systems, electronics, guitars](docs/sound.jpg)
 ![Backyards](docs/backyards.jpg)
-![Parking at the back](docs/parking.jpg)
+![Gran Hotel Kahapon](docs/hotel-front.jpg)
+![What is behind it](docs/hotel-back.jpg)
+![Edificio Pagod](docs/offices.jpg)
+![Its back: old arches, cheap repairs](docs/offices-back.jpg)
+![Casa Adobe with a driveway](docs/casa-adobe.jpg)
+![Railings made of bars](docs/railings.jpg)
+![Art deco corner](docs/deco-corner.jpg)
+![Post-war Manila fronts](docs/moderno.jpg)
 ![Street corners](docs/corners.jpg)
 ![Roofs and rotating offices](docs/roofs.jpg)
 ![Street](docs/street-b.jpg)
@@ -18,51 +28,64 @@ They stand on their own. Place them along the street first, then let a settlemen
 
 *Rendered in Blender. In the night pictures, light on walls and pavement comes from stand-ins for the game's own lights, see "At night". Grey tanks, boxes and poles in the pictures are stand-ins for the game's own props. They are not part of the models.*
 
-**Early test version.** Seen in game version 1.7.0: the buildings import, grow on the zone, face the street and get residents, shops and complaints about crime. Still to be checked: lights at night, levelling up, and the new backyards and decals of 0.3.
+**Early test version.** Seen in game version 1.7.0: the buildings import, grow on the zone, face the street, level up, light up at night and get residents, shops and complaints about crime.
 
 | Folder | What it is | Floors | Homes | Triangles near / mid / far |
 |---|---|---|---|---|
-| `KLYTindahan01_1x2` | Tindahan ni Aling Nena | 3 | 4 | 650 / 350 / 56 |
-| `KLYTindahan02_1x2` | sari-sari store, side passage | 3 | 4 | 542 / 302 / 72 |
-| `KLYSilog01_1x2` | Ratsilog | 3 | 4 | 678 / 372 / 70 |
-| `KLYSilog02_1x2` | Meowsilog | 4 | 6 | 768 / 482 / 78 |
-| `KLYSisig01_2x2` | Planet Sisig, barbershop, passage in the middle | 3 | 8 | 844 / 544 / 96 |
-| `KLYManok01_2x2` | Bida Manok, fast food | 3 | 8 | 864 / 520 / 90 |
-| `KLYMart01_2x2` | 24 Oras Mart, Adobo Corner | 4 | 12 | 1,288 / 708 / 110 |
-| `KLYHardware01` to `07_2x3` | hardware store, semi-warehouse, seven different tenants upstairs | 3 | 4 | 627 / 415 / 75 |
-| `KLYBodega01` to `07_3x3` | general merchandise, vulcanizing, semi-warehouse, seven different tenants upstairs | 3 | 6 | 1,037 / 617 / 93 |
-| `KLYTalipapa01_3x2` | wet market, ukay-ukay, passage | 3 | 12 | 1,352 / 740 / 124 |
-| `KLYUkay01_2x2` | ukay-ukay, Bacon ng Tita Mo | 4 | 12 | 1,130 / 714 / 108 |
-| `KLYKTV01_1x2` | Red Lantern KTV, neon | 3 | 4 | 528 / 316 / 52 |
-| `KLYPaupahan01_2x2` | rooms for rent over a botika and a bakery, passage | 5 | 16 | 1,370 / 722 / 128 |
-| `KLYPaupahan02_1x2` | rooms for rent over LabadabaDoo | 5 | 8 | 918 / 540 / 94 |
-| `KLYVulca01_1x2` | vulcanizing shop | 3 | 4 | 590 / 308 / 56 |
-| `KLYDuloL01_1x2` | alley corner, leans left; Aling Nena | 4 | 6 | 870 / 490 / 86 |
-| `KLYDuloR01_1x2` | alley corner, leans right; closed shop | 3 | 4 | 658 / 372 / 78 |
-| `KLYPautang01_2x2` | Pautangna and Pautangnanaman, side by side | 3 | 8 | 894 / 520 / 74 |
-| `KLYKanto01_1x2` | Kanto (pata) Tim | 4 | 6 | 798 / 442 / 82 |
-| `KLYDisko01_3x2` | Hatinggabi, nightclub, red script neon | 3 | 2 | 810 / 534 / 66 |
-| `KLYDisko02_2x2` | Bahala Na!, nightclub, amber outline neon | 3 | 2 | 762 / 526 / 74 |
-| `KLYKTV02_2x2` | Huli ka Balbon, KTV, green neon | 3 | 2 | 952 / 544 / 76 |
-| `KLYKTV03_1x2` | O-beer-Taym, KTV, amber neon | 4 | 6 | 552 / 366 / 64 |
-| `KLYMasahe01_1x2` | Sons of Borat, massage spa | 3 | 4 | 626 / 414 / 70 |
-| `KLYHotel01_2x2` | Anuto Inn, LabadabaDoo | 5 | 14 | 1,216 / 688 / 118 |
-| `KLYHotel02_3x2` | Hotel Shoge, Happyland Spa | 5 | 22 | 1,466 / 854 / 140 |
-| `KLYHotel03_2x2` | Hotel New York, Adobo Corner | 4 | 11 | 1,202 / 658 / 108 |
-| `KLYMasahe02_1x2` | Boys of Borat, massage spa | 3 | 4 | 518 / 306 / 56 |
-| `KLYMasahe03_1x2` | Spa There Man | 4 | 6 | 760 / 436 / 82 |
-| `KLYMasahe04_1x2` | Happyland Spa | 3 | 4 | 672 / 374 / 66 |
-| `KLYMasahe05_1x2` | Wakasan Spa | 4 | 6 | 844 / 466 / 82 |
-| `KLYTunog01_1x2` | Si Raon, electronics | 3 | 4 | 528 / 298 / 56 |
-| `KLYTunog02_2x2` | Boyet's Sound, Ligaya Electronics | 3 | 8 | 868 / 530 / 94 |
-| `KLYTunog03_2x2` | Makati Sound Machine | 4 | 12 | 1,182 / 654 / 106 |
-| `KLYTunog04_1x2` | Mang Andeng's Music Store | 4 | 6 | 786 / 454 / 78 |
-| `KLYEskina01L`, `R_2x2` | street corner, Doña Malou Bldg, art deco | 4 | 12 | 1,440 / 1,004 / 174 |
-| `KLYEskina02L`, `R_2x2` | street corner, Don Tasyo Bldg, rounded pink bands | 3 | 8 | 1,286 / 732 / 118 |
-| `KLYEskina03L`, `R_2x2` | street corner, offices behind concrete sun fins | 4 | 12 | 1,314 / 1,004 / 120 |
-| `KLYLikod01` to `37` | backyards, see below | | 0 to 6 more | 56 to 1,296 near |
+| `KLYTindahan01_1x2` | Tindahan ni Aling Nena | 3 | 5 | 648 / 350 / 56 |
+| `KLYTindahan02_1x2` | sari-sari store, side passage | 3 | 5 | 984 / 508 / 72 |
+| `KLYSilog01_1x2` | Ratsilog | 3 | 5 | 1,148 / 556 / 70 |
+| `KLYSilog02_1x2` | Meowsilog | 4 | 5 | 1,618 / 838 / 78 |
+| `KLYSisig01_2x2` | Planet Sisig, barbershop, passage in the middle | 3 | 11 | 1,512 / 816 / 96 |
+| `KLYManok01_2x2` | Bida Manok, fast food | 3 | 11 | 1,032 / 608 / 90 |
+| `KLYMart01_2x2` | 24 Oras Mart, Adobo Corner | 4 | 11 | 1,902 / 984 / 110 |
+| `KLYHardware01` to `07_2x3` | hardware store, semi-warehouse, seven different tenants upstairs | 3 | 11 | 627 / 415 / 75 |
+| `KLYBodega01` to `07_3x3` | general merchandise, vulcanizing, semi-warehouse, seven different tenants upstairs | 3 | 17 | 1,037 / 617 / 93 |
+| `KLYTalipapa01_3x2` | wet market, ukay-ukay, passage | 3 | 17 | 2,060 / 1,092 / 124 |
+| `KLYUkay01_2x2` | ukay-ukay, Bacon ng Tita Mo | 4 | 11 | 3,528 / 1,580 / 108 |
+| `KLYKTV01_1x2` | Red Lantern KTV, neon | 3 | 5 | 950 / 500 / 52 |
+| `KLYPaupahan01_2x2` | rooms for rent over a botika and a bakery, passage | 5 | 11 | 3,325 / 1,552 / 128 |
+| `KLYPaupahan02_1x2` | rooms for rent over LabadabaDoo | 5 | 5 | 1,776 / 908 / 94 |
+| `KLYVulca01_1x2` | vulcanizing shop | 3 | 5 | 1,004 / 492 / 56 |
+| `KLYDuloL01_1x2` | alley corner, leans left; Aling Nena | 4 | 5 | 2,629 / 1,214 / 86 |
+| `KLYDuloR01_1x2` | alley corner, leans right; closed shop | 3 | 5 | 2,939 / 1,252 / 78 |
+| `KLYPautang01_2x2` | Pautangna and Pautangnanaman, side by side | 3 | 11 | 1,488 / 792 / 74 |
+| `KLYKanto01_1x2` | Kanto (pata) Tim | 4 | 5 | 762 / 442 / 82 |
+| `KLYDisko01_3x2` | Hatinggabi, nightclub, red script neon | 3 | 17 | 1,510 / 844 / 66 |
+| `KLYDisko02_2x2` | Bahala Na!, nightclub, amber outline neon | 3 | 11 | 760 / 526 / 74 |
+| `KLYKTV02_2x2` | Huli ka Balbon, KTV, green neon | 3 | 11 | 1,414 / 764 / 76 |
+| `KLYKTV03_1x2` | O-beer-Taym, KTV, amber neon | 4 | 5 | 960 / 550 / 64 |
+| `KLYMasahe01_1x2` | Sons of Borat, massage spa | 3 | 5 | 1,104 / 598 / 70 |
+| `KLYHotel01_2x2` | Anuto Inn, LabadabaDoo | 5 | 11 | 2,982 / 1,290 / 118 |
+| `KLYHotel02_3x2` | Hotel Shoge, Happyland Spa | 5 | 17 | 1,844 / 1,052 / 140 |
+| `KLYHotel03_2x2` | Hotel New York, Adobo Corner | 4 | 11 | 2,094 / 1,048 / 108 |
+| `KLYMasahe02_1x2` | Boys of Borat, massage spa | 3 | 5 | 516 / 306 / 56 |
+| `KLYMasahe03_1x2` | Spa There Man | 4 | 5 | 1,622 / 824 / 82 |
+| `KLYMasahe04_1x2` | Happyland Spa | 3 | 5 | 1,138 / 558 / 66 |
+| `KLYMasahe05_1x2` | Wakasan Spa | 4 | 5 | 1,508 / 742 / 82 |
+| `KLYTunog01_1x2` | Si Raon, electronics | 3 | 5 | 936 / 482 / 56 |
+| `KLYTunog02_2x2` | Boyet's Sound, Ligaya Electronics | 3 | 11 | 1,502 / 844 / 94 |
+| `KLYTunog03_2x2` | Makati Sound Machine | 4 | 11 | 1,554 / 838 / 106 |
+| `KLYTunog04_1x2` | Mang Andeng's Music Store | 4 | 5 | 990 / 542 / 78 |
+| `KLYEskina01L`, `R_2x2` | street corner, Doña Malou Bldg, art deco | 4 | 11 | 3,554 / 1,744 / 174 |
+| `KLYEskina02L`, `R_2x2` | street corner, Don Tasyo Bldg, rounded pink bands | 3 | 11 | 1,562 / 862 / 118 |
+| `KLYEskina03L`, `R_2x2` | street corner, offices behind concrete sun fins | 4 | 11 | 1,586 / 1,122 / 120 |
+| `KLYLuma01_3x2` | Gran Hotel Kahapon, belle époque hotel, always with its own back, five cells deep | 6 | 17 | 10,169 / 4,441 / 486 |
+| `KLYLuma06_3x2` | Edificio Pagod, old shipping office, great arches and steel windows | 5 | 17 | 5,988 / 2,726 / 374 |
+| `KLYLuma02_3x2` | Casa Adobe, old stone below, plaster above | 3 | 17 | 7,140 / 3,164 / 184 |
+| `KLYLuma07_3x2` | Casa Adobe, one arch shared by a small shop and a **driveway** | 3 | 17 | 6,902 / 2,950 / 186 |
+| `KLYLuma03_2x2` | Casa Balkonahe, white, paired arches, tile roof | 4 | 11 | 4,088 / 1,948 / 230 |
+| `KLYLuma04_1x2` | Balkonahe ni Tim, small and pink | 3 | 5 | 2,010 / 914 / 126 |
+| `KLYLuma05L`, `R_2x2` | street corner, Luma Center, white deco with a red crown | 5 | 11 | 3,212 / 2,368 / 244 |
+| `KLYModerno01_3x2` | Moderno Terraces, concrete terraces, **driveway** | 6 | 17 | 3,832 / 1,576 / 202 |
+| `KLYModerno02_3x2` | Moderno Apartments, planter boxes, green fins | 6 | 17 | 2,920 / 1,836 / 238 |
+| `KLYModerno03_3x2` | Moderno Annex, grey grid and a yellow block, **driveway** | 5 | 17 | 3,505 / 1,510 / 166 |
+| `KLYModerno04_2x2` | Moderno Tower, beige fins, green panels, **driveway** | 7 | 11 | 4,079 / 1,918 / 156 |
+| `KLYModerno05_2x2` | Moderno Walk-up, red awnings, caged balconies | 4 | 11 | 1,284 / 812 / 92 |
+| `KLYDaan01L`, `R_1x2` | open driveway beside a building | | | under 100 near |
+| `KLYLikod01` to `38` | backyards, see below | | | 56 to 5,530 near |
 
-The numbers at the end of a name are the lot in 8 m cells, width x depth. All 53 buildings and 37 backyards share one 4096 texture, `KLYAtlas`. For a quarter of the texture memory, replace the four files in `Assets/KLYAtlas` with those in `KLYAtlas-2048` before importing.
+The numbers at the end of a name are the lot in 8 m cells, width x depth. All 66 buildings and 38 backyards share one 4096 texture, `KLYAtlas`. For a quarter of the texture memory, replace the four files in `Assets/KLYAtlas` with those in `KLYAtlas-2048` before importing.
 
 ## Beside an Eskinita settlement
 
@@ -79,23 +102,42 @@ Every building but the street corners also comes on deeper lots of three, four o
 
 | Kind | What is there |
 |---|---|
-| Parking | bays behind a wall with an open gate, some under a tin carport; parked cars, tricycles and jeepneys, junk cars and dumpsters |
+| Parking | real bays for the residents' and customers' cars, some under a tin roof, see below |
 | Shacks | one behind the other, each as far as the money went: the most uneven back of all |
 | Extension | the building grew down one side, lower and lower, with washing on the other |
 | Rental rooms | a long straight row along the back, some with an upper gallery |
 | Walled yard | a straight block wall with a gate, a shed, washing |
 | Lean-tos | one or two against the building, the rest left open |
 
-Junk cars, dumpsters, junk piles and trash bags are the game's own.
+### Old backs
+
+The old Manila buildings were built properly on all sides. At the back you still see the arched windows, keystones, ledges and corner stones, and what was done to them since: hollow blocks, aluminium sliders, tin, cement, a tarpaulin, pipes and props. The Gran Hotel has a whole compound: a wing with open galleries, a staff block with a laundry on the roof, a stair tower and kitchens around a yard.
+
+### Parking
+
+15 of the buildings have parking that works: the game's own bays on gravel, joined to the road by one of its invisible car paths. Cars get in one of two ways:
+
+- **Under the building**, through a covered driveway in the ground floor (`KLYModerno01`, `03`, `04`, `KLYLuma07`). A blue P sign hangs over it.
+- **Beside it**, over an open driveway one cell wide (`KLYDaan01`), on a lot one cell wider than the building.
+
+The lots are four cells deep.
 
 ## Cracks and graffiti
 
-JON BON JOVI is painted on our own textures and always there. If you also have one of these decal packs, the mod finds it by itself and puts its decals on the walls: spray paint around and over the scrawls and on closed shutters, cracks and damp on buildings that nobody has painted lately, creepers hanging from the roof.
+JON BON JOVI is always there, sprayed stroke by stroke onto the bare wall: sometimes the whole name, sometimes only a small "bon jovi", never twice the same. On some walls there is a stencilled face beside it.
+
+The same graffiti are in Find It as decals of their own: search for "Kalye Graffiti". There are 13, for walls, roads and the ground, without a background. In `Assets/` they are the `KLYGraffiti` folders.
+
+![The graffiti decals](docs/decals.jpg)
+
+If you also have one of these decal packs, the mod finds it by itself and puts its decals on the walls: spray paint around and over the scrawls and on closed shutters, cracks and damp on buildings that nobody has painted lately, creepers hanging from the roof.
 
 - [RealVision Decals](https://github.com/MiguelRita/RealVision-Decals) by Miguel Rita (graffiti, cracks, stains, creepers)
-- Cracks and Damage Decal Pack, Stains and Leakage Decal Pack
+- Cracks and Damage Decal Pack
 
 None of them is needed, and nothing from them is included here. A city remembers the decals in it: somebody who opens it without the pack will not see them. If a city loads before the packs have finished loading, the buildings go without until the next start.
+
+The Che stencil is made from [Che-34554 1280.png](https://commons.wikimedia.org/wiki/File:Che-34554_1280.png) by Mr. Schnellerklärt, released into the public domain. The other two faces are made from photographs whose rights are not cleared: replace them (`AssetKit/build_faces.py`) before this is published.
 
 ## The Kalye zone
 
@@ -106,6 +148,8 @@ The mod in `Mod/` adds a zone called **Kalye** beside the game's own mixed housi
 - **Rough, but lively.** Crime builds up at 40, against 9 in the game's own mixed zone. Shops sell convenience food, food, meals, medicine, drinks, clothes, entertainment and recreation. The clubs and KTV bars take only entertainment and drinks.
 - **Corners.** The `KLYEskina` buildings have shops on two streets: `R` for the right end of a block as seen from the street, `L` for the left. The game puts them where two streets meet.
 - **Rotating tenants.** The warehouses come in seven versions each, with another board on the second floor (manpower, travel, security, training, and in one of the seven a church hall, all invented) and another roof. The game picks one at random.
+- **Even odds.** The game prefers buildings with the most homes. Here they all have the same for their width, about six households a cell, so that no building takes over a street.
+- **No twins.** When a building ends up next to a copy of itself, the mod turns one of the two into something else for the same lot.
 - **Fresh paint.** About a third of the fronts were painted this year. The sides never are.
 - The game picks buildings and gaps by itself, so place the two `KLYDulo` corners by hand where a lane should start.
 
@@ -128,7 +172,7 @@ The numbers are at the top of `Mod/StreetSystem.cs`. The zone is copied from the
 
 Import the folders in `Assets/` with the game's asset editor and keep `KLYAtlas` beside them.
 
-HVAC units, aircons, antennas, satellite dishes, solar panels, water tanks and fire escapes are **not modelled**: the mod puts the game's own ones on. `docs/mounts.json` lists a place for each: metres from the middle of the lot, x to the right and y to the back when seen from the street, z up, and a turn in degrees. The mod reads the same list from `Mod/Data/buildings.json`.
+Potted plants, HVAC units, aircons, antennas, satellite dishes, solar panels, water tanks and fire escapes are **not modelled**: the mod puts the game's own ones on. `docs/mounts.json` lists a place for each: metres from the middle of the lot, x to the right and y to the back when seen from the street, z up, and a turn in degrees. The mod reads the same list from `Mod/Data/buildings.json`.
 
 ## Your own signs and shop fronts
 
@@ -148,9 +192,13 @@ python AssetKit/brands/draw_tenants.py
 python AssetKit/brands/draw_boards.py
 python AssetKit/build_atlas.py               # --plain leaves out all real ads, --half saves at 2048
 python AssetKit/build_kit.py Assets
+python AssetKit/build_gravel.py              # the gravel of the parking lots, goes into the mod
 python AssetKit/build_data.py                # what the mod reads
+python AssetKit/build_decals.py Assets       # the graffiti as decals
 python AssetKit/check.py
 ```
+
+A face of your own: `python AssetKit/build_faces.py name photo.jpg x0 y0 x1 y1` (the part of the photo to use) turns it into three flat tones; then add it to `SPRAY` in `build_kit.py` and to `FACE` in `build_decals.py`. It needs `opencv-python` and `shapely` as well.
 
 ![The made-up brands](docs/brands.png)
 

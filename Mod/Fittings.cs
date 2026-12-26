@@ -4,10 +4,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Colossal.Mathematics;
 using Game.Prefabs;
 using Game.Prefabs.Effects;
 using Newtonsoft.Json.Linq;
 using Unity.Mathematics;
+using UnityEngine;
 using Color = UnityEngine.Color;
 
 namespace Kalye
@@ -38,12 +40,17 @@ namespace Kalye
         public Fittings(PrefabSystem prefabs, List<PrefabBase> all)
         {
             _prefabs = prefabs;
-            foreach (var p in all.OfType<StaticObjectPrefab>()) if (p.isBuiltin && !(p is BuildingPrefab)) _parts[p.name] = p;
+            foreach (var p in all.OfType<StaticObjectPrefab>()) 
+            {
+                if (p is BuildingPrefab) continue;
+                if (p.isBuiltin) _parts[p.name] = p;
+                else if (p.name.EndsWith(" Decal", StringComparison.Ordinal)) _decals.Add(p);
+            }
             _model = all.OfType<EffectPrefab>().FirstOrDefault(p => p.isBuiltin && p.name == LampModel);
             if (_model == null) Mod.Log.Warn($"Kalye: the game has no '{LampModel}' any more, so there are no lights on the street.");
         }
 
-        private static readonly string[] Needed = { "CommercialACMachineRoofRandom01", "CommercialACVentRoofRandom01", "ACMachineRoof01", "SolarPanelMedium02", "AntennaRoofRandom01", "SatelliteDishRoofRandom01", "Tank01", "FireEscapeBottom01", "FireEscapeMiddle01", "FireEscapeTop01", "JunkCar01", "TrashContainerEmpty01" };
+        private static readonly string[] Needed = { "CommercialACMachineRoofRandom01", "CommercialACVentRoofRandom01", "ACMachineRoof01", "SolarPanelMedium02", "AntennaRoofRandom01", "SatelliteDishRoofRandom01", "Tank01", "FireEscapeBottom01", "FireEscapeMiddle01", "FireEscapeTop01", Bay, "TrashContainerEmpty01" };
         public bool Complete => _model != null && Needed.All(n => Find(n, out _));
 
         public ObjectSubObjectInfo[] Props(JArray mounts, int floors, int width, int seed)
@@ -67,6 +74,9 @@ namespace Kalye
                     case "dumpster": Put("TrashContainerEmpty0" + (1 + Pick(m, seed, 4)), m); break;
                     case "junk_pile": Put("JunkPile0" + (1 + Pick(m, seed, 3)), m); break;
                     case "trash_bags": Put("Trashbag0" + (1 + Pick(m, seed, 4)), m); break;
+                    // Real plants. A different one every time: the game rolls the wide ones itself, the slim ones for balconies are mixed here.
+                    case "pot": if (Pot(false, Pick(m, seed, 5)) is string slim) Put(slim, m); break;
+                    case "pot_big": if (Pot(true, Pick(m, seed, 5)) is string wide) Put(wide, m); break;
                     case "decal_tag": case "decal_crack": case "decal_damp": case "decal_vine":
                         var worn = Decal((string)m[0], m, seed);
                         if (worn != null) { worn.m_GroupIndex = list.Count + 1; list.Add(worn); }
@@ -81,22 +91,118 @@ namespace Kalye
 
         private static int Pick(JToken m, int seed, int of) => (int)(((uint)seed * 2654435761u ^ (uint)math.round(math.abs((float)m[1]) * 70f + math.abs((float)m[2]) * 130f + (float)m[3] * 50f) * 40503u) % 65521u % (uint)of);
 
+        private string[] _slim, _wide;
+        private string Pot(bool wide, int roll)
+        {
+            if (_slim == null)
+            {
+                string Bare(string n) => new string(n.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+                var pots = _parts.Keys.Where(k => { string b = Bare(k); return b.StartsWith("flowerpot") || b.StartsWith("plantpot") || b.Contains("pot") && b.Contains("random") && !b.Contains("spot"); }).OrderBy(k => k, StringComparer.Ordinal).ToArray();
+                _slim = pots.Where(k => k.EndsWith("02")).ToArray(); _wide = pots.Where(k => !k.EndsWith("02")).ToArray();
+                Mod.Log.Info("Kalye: the game's plants: " + (pots.Length == 0 ? "none found" : string.Join(", ", pots)));
+            }
+            var from = wide && _wide.Length > 0 ? _wide : _slim; return from.Length == 0 ? null : from[roll % from.Length];
+        }
+
+        // ── Parking ──
+        // As the game's own houses do it: its parking bays, and an invisible path for cars that ends just short of the road and finds it by itself.
+        private const string Bay = "ParkingLotDecal01", CarPath = "Invisible Car Path - 1xTwoway", OnFoot = "Walking Area", FootAccess = "Pedestrian Access Location";
+
+        /// <summary>One bay per car, 2.9 by 5.9 m. Unturned, a car comes in from the back.</summary>
+        public IEnumerable<ObjectSubObjectInfo> Bays(JObject cars, int before)
+        {
+            if (!Find(Bay, out var bay) || Net == null) { Mod.Log.Warn("Kalye: the game's parking bays or car paths are gone, so nobody can park."); yield break; }
+            foreach (var s in cars["slots"])
+                yield return new ObjectSubObjectInfo { m_Object = bay, m_Position = new float3(-(float)s[0], 0f, -(float)s[1]), m_Rotation = quaternion.RotateY(math.radians((float)s[2])), m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+            if (_prefabs.TryGetPrefab(new PrefabID(nameof(MarkerObjectPrefab), FootAccess), out var door) && door is ObjectPrefab access)
+                yield return new ObjectSubObjectInfo { m_Object = access, m_Position = new float3(-(float)cars["x"], 0f, 15.5f), m_Rotation = quaternion.identity, m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+        }
+
+        private NetPrefab _net;
+        private NetPrefab Net => _net != null ? _net : _net = _prefabs.TryGetPrefab(new PrefabID(nameof(PathwayPrefab), CarPath), out var p) ? p as NetPrefab : null;
+
+        public void WayIn(BuildingPrefab p, JObject cars, int depth)
+        {
+            if (Net == null) return;
+            var nets = new List<ObjectSubNetInfo>();
+            foreach (var w in cars["paths"])
+            {
+                float3 a = new float3(-(float)w[0], 0f, -(float)w[1]), d = new float3(-(float)w[2], 0f, -(float)w[3]);
+                nets.Add(new ObjectSubNetInfo { m_NetPrefab = Net, m_BezierCurve = new Bezier4x3(a, math.lerp(a, d, 1f / 3f), math.lerp(a, d, 2f / 3f), d), m_NodeIndex = new int2((int)w[4], (int)w[5]), m_ParentMesh = new int2(-1, -1) });
+            }
+            var sub = p.AddComponent<ObjectSubNets>(); sub.m_InvertWhen = NetInvertMode.Never; sub.m_SubNets = nets.ToArray();
+            var grounds = new List<ObjectSubAreaInfo>(); float side = p.m_LotWidth * 4f, back = -depth * 4f;
+            if (Gravel != null) grounds.Add(Area(Gravel, new float3(side, 0f, 0.3f), new float3(side, 0f, back), new float3(-side, 0f, back), new float3(-side, 0f, 0.3f)));
+            if (grounds.Count > 0) p.AddComponent<ObjectSubAreas>().m_SubAreas = grounds.ToArray();
+            if (!_prefabs.TryGetPrefab(new PrefabID(nameof(SpacePrefab), OnFoot), out var walk) || !(walk is AreaPrefab area)) return;
+            // On foot: along the driveway and all over the yard.
+            float x = -(float)cars["x"], W = p.m_LotWidth * 4f - 0.3f, F = depth * 4f, l = math.max(-W, x - 1.7f), r = math.min(W, x + 1.7f);
+            var nodes = new[] { new float3(l, 0f, F), new float3(r, 0f, F), new float3(r, 0f, 0f), new float3(W, 0f, 0f), new float3(W, 0f, -F + 0.4f), new float3(-W, 0f, -F + 0.4f), new float3(-W, 0f, 0f), new float3(l, 0f, 0f) }.ToList();
+            for (int i = nodes.Count - 1; i > 0; i--) if (math.distance(nodes[i], nodes[i - 1]) < 0.2f) nodes.RemoveAt(i);
+            grounds.Add(Area(area, nodes.ToArray())); (p.TryGet<ObjectSubAreas>(out var sub2) ? sub2 : p.AddComponent<ObjectSubAreas>()).m_SubAreas = grounds.ToArray();
+        }
+
+        private static ObjectSubAreaInfo Area(AreaPrefab area, params float3[] nodes) => new ObjectSubAreaInfo { m_AreaPrefab = area, m_NodePositions = nodes, m_ParentMeshes = nodes.Select(_ => -1).ToArray() };
+
+        /// <summary>The game has no gravel to lay on the ground. This is its own concrete surface with other pictures on it.</summary>
+        private const string GravelName = "Kalye Gravel", GravelModel = "Concrete Surface 01", GravelInstead = "Sand Surface 02";
+        private AreaPrefab _gravel; private bool _gravelTried;
+        private AreaPrefab Gravel
+        {
+            get
+            {
+                if (_gravelTried) return _gravel;
+                _gravelTried = true;
+                if (_prefabs.TryGetPrefab(new PrefabID(nameof(SurfacePrefab), GravelName), out var there) && there is AreaPrefab made) return _gravel = made;
+                try
+                {
+                    if (!_prefabs.TryGetPrefab(new PrefabID(nameof(SurfacePrefab), GravelModel), out var m) || !m.TryGet<RenderedArea>(out var from) || from.m_Material == null) throw new Exception("no " + GravelModel + " to go by");
+                    var g = (SurfacePrefab)m.Clone(GravelName); g.Remove<UIObject>(); g.Remove<ServiceObject>(); g.Remove<Unlockable>(); g.Remove<SpawnableArea>();   // not for the toolbar, never locked
+                    var look = new Material(from.m_Material) { name = GravelName }; look.SetTexture("_BaseColorMap", Picture("gravel_colour.jpg", false)); look.SetTexture("_NormalMap", Picture("gravel_normal.jpg", true));
+                    look.SetColor("_BaseColor", Color.white); look.SetFloat("colossal_UVScale", 0.25f);   // one picture for every 4 m
+                    var r = g.GetComponent<RenderedArea>(); r.m_Version = RenderedArea.Version.Original; r.m_Material = look;
+                    _prefabs.AddPrefab(g); _gravel = g;
+                }
+                catch (Exception e)
+                {
+                    Mod.Log.Warn(e, "Kalye: no gravel for the parking lots, sand instead.");
+                    if (_prefabs.TryGetPrefab(new PrefabID(nameof(SurfacePrefab), GravelInstead), out var sand)) _gravel = sand as AreaPrefab;
+                }
+                return _gravel;
+            }
+        }
+
+        private static Texture2D Picture(string name, bool normals)
+        {
+            using (var s = typeof(Fittings).Assembly.GetManifestResourceStream(name)) using (var b = new System.IO.MemoryStream())
+            {
+                s.CopyTo(b); var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, normals) { name = "Kalye " + name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
+                t.LoadImage(b.ToArray(), false); t.Compress(true); t.Apply(true, true); return t;
+            }
+        }
+
         // ── Decal packs ──
-        // Used when the player has them, never needed and never included: RealVision Decals by Miguel Rita, Cracks and Damage, Stains and Leakage.
+        // Used when the player has them, never needed and never included: RealVision Decals by Miguel Rita, Cracks and Damage.
         // They are made to lie on the ground and shine down; here they are stood up against a wall.
+        // The importer puts words of its own around a decal's name ("ExtraAssetsImporter Ground Graff - 01 Decal"): only the name counts.
         private static readonly Dictionary<string, string[]> Worn = new Dictionary<string, string[]>
         {
-            ["decal_tag"] = new[] { RealVision + "Graff - 01 Decal", RealVision + "Graff - 02 Decal", RealVision + "Graff - 03 Decal", RealVision + "Graff - 04 Decal", RealVision + "Graff - 05 Decal", RealVision + "Graff - 06 Decal" },
-            ["decal_crack"] = new[] { RealVision + "Texture37 - Road Crack Decal", RealVision + "Texture38 - Road Crack Decal", RealVision + "Texture96 - Road Damage Decal", RealVision + "Texture97 - Road Damage Decal", RealVision + "Texture139 - Road Damage Decal",
-                Cracks + "Crack - Medium 1 Decal", Cracks + "Crack - Medium 2 Decal", Cracks + "Crack - Medium 3 Decal", Cracks + "Crack - Small 1 Decal", Cracks + "Crack - Small 3 Decal", Cracks + "Crack - Small 5 Decal" },
-            ["decal_damp"] = new[] { RealVision + "Texture147 - Muddy Stain Decal", Stains + "Leakage 1 - Large Decal", Stains + "Leakage 2 - Large Decal", Stains + "Leakage 1 - Small Decal", Stains + "Leakage 2 - Small Decal" },
-            ["decal_vine"] = new[] { RealVision + "Texture169 - Wall Plant Decal", RealVision + "Texture170 - Wall Plant Decal", RealVision + "Texture171 - Wall Plant Decal", RealVision + "Texture172 - Wall Plant Decal", RealVision + "Texture173 - Wall Plant Decal", RealVision + "Texture174 - Wall Plant Decal" },
+            ["decal_tag"] = new[] { "Graff - 01", "Graff - 02", "Graff - 03", "Graff - 04", "Graff - 05", "Graff - 06" },
+            ["decal_crack"] = new[] { "Texture37 - Road Crack", "Texture38 - Road Crack", "Texture96 - Road Damage", "Texture97 - Road Damage", "Texture139 - Road Damage", "Crack - Medium 1", "Crack - Medium 2", "Crack - Medium 3", "Crack - Small 1", "Crack - Small 3", "Crack - Small 5" },
+            ["decal_damp"] = new[] { "Texture147 - Muddy Stain", "Texture96 - Road Damage", "Texture97 - Road Damage" },
+            ["decal_vine"] = new[] { "Texture169 - Wall Plant", "Texture170 - Wall Plant", "Texture171 - Wall Plant", "Texture172 - Wall Plant", "Texture173 - Wall Plant", "Texture174 - Wall Plant" },
         };
-        private const string RealVision = "RealVision Decals Ground ", Cracks = "Cracks and Damage Decal Pack RoadAssets ", Stains = "Stains and Leakage Decal Pack Stains ";
+        private readonly List<StaticObjectPrefab> _decals = new List<StaticObjectPrefab>();
         private readonly Dictionary<string, List<(StaticObjectPrefab part, float3 size)>> _worn = new Dictionary<string, List<(StaticObjectPrefab, float3)>>(StringComparer.Ordinal);
 
         public bool HasDecals => Worn.Keys.Any(k => Installed(k).Count > 0);
         public string Decals => string.Join("; ", Worn.Keys.Select(k => $"{k.Substring(6)} {Installed(k).Count} of {Worn[k].Length} [{string.Join(" ", Installed(k).Select(d => $"{d.size.x:0.#}x{d.size.z:0.#}x{d.size.y:0.#}"))}]"));
+
+        private static bool Named(string full, string name)
+        {
+            int at = full.IndexOf(name, StringComparison.Ordinal);
+            return at > 0 && !char.IsLetterOrDigit(full[at - 1]) && at + name.Length < full.Length && !char.IsLetterOrDigit(full[at + name.Length]);
+        }
 
         /// <summary>Those the player has, that stick to buildings.</summary>
         private List<(StaticObjectPrefab part, float3 size)> Installed(string kind)
@@ -105,7 +211,8 @@ namespace Kalye
             list = new List<(StaticObjectPrefab, float3)>();
             foreach (string name in Worn[kind])
             {
-                if (!Find(name, out var part) || part.m_Meshes == null || part.m_Meshes.Length == 0 || !(part.m_Meshes[0].m_Mesh is RenderPrefab mesh)) continue;
+                var part = _decals.Find(p => Named(p.name, name));
+                if (part?.m_Meshes == null || part.m_Meshes.Length == 0 || !(part.m_Meshes[0].m_Mesh is RenderPrefab mesh)) continue;
                 if (mesh.TryGet<DecalProperties>(out var d) && (d.m_LayerMask & Game.Rendering.DecalLayers.Buildings) == 0) continue;
                 list.Add((part, mesh.bounds.max - mesh.bounds.min));
             }
@@ -122,8 +229,9 @@ namespace Kalye
             fit.RemoveAll(d => d.size.x * d.size.z < most * 0.3f);
             var pick = fit[Pick(m, seed, fit.Count)]; bool upright = pick.size.x > w || pick.size.z > h;
             float3 out_ = math.mul(Turn(m), new float3(0f, 0f, 1f)), up = new float3(0f, 1f, 0f);
+            var at = Place(m); at.y = math.max(at.y, 0.1f + 0.5f * (upright ? pick.size.x : pick.size.z));   // never into the ground: it would smear over the grass
             // Its picture lies in x and z and shines down along y: y goes out of the wall, z up the wall.
-            return new ObjectSubObjectInfo { m_Object = pick.part, m_Position = Place(m), m_Rotation = quaternion.LookRotation(upright ? math.cross(out_, up) : up, out_), m_ParentMesh = 0, m_Probability = 100 };
+            return new ObjectSubObjectInfo { m_Object = pick.part, m_Position = at, m_Rotation = quaternion.LookRotation(upright ? math.cross(out_, up) : up, out_), m_ParentMesh = 0, m_Probability = 100 };
         }
 
         /// <summary>By name as well: parts that are switched off while the game starts are not in the list.</summary>

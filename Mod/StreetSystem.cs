@@ -41,9 +41,11 @@ namespace Kalye
 
         private PrefabSystem _prefabs;
         private EntityQuery _all;
-        private int _tick, _seen = -1, _waits, _last;
+        private int _tick, _seen = -1, _waits, _last, _calm;
         private bool _failed;
         private ZonePrefab _zone;
+        /// <summary>Every building we made, by its entity; filled when a city has loaded.</summary>
+        internal readonly Dictionary<Entity, NeighbourSystem.Kind> Kinds = new Dictionary<Entity, NeighbourSystem.Kind>();
         private readonly HashSet<string> _made = new HashSet<string>(StringComparer.Ordinal);
 
         [Preserve]
@@ -68,6 +70,11 @@ namespace Kalye
             if (_zone == null || !_prefabs.TryGetEntity(_zone, out var zone)) return;
             var z = EntityManager.GetComponentData<ZoneData>(zone);
             int ready = 0, homes = 0;
+            Kinds.Clear();
+            foreach (JObject b in JArray.Parse(Read("buildings.json")))
+                for (int level = 1; level <= Levels; level++)
+                    if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), NameOf((string)b["id"], level)), out var k) && _prefabs.TryGetEntity(k, out var ke))
+                        Kinds[ke] = new NeighbourSystem.Kind { Front = Front((string)b["mesh"]), Lot = $"{b["w"]}x{b["d"]}{b["corner"]}", Level = level, Club = (bool)b["club"], Size = new float2((int)b["w"], (int)b["d"]) * 8f };
             foreach (string mesh in _made)
                 if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), NameOf(mesh, 1)), out var p) && _prefabs.TryGetEntity(p, out var e)
                     && EntityManager.HasComponent<SpawnableBuildingData>(e) && EntityManager.GetComponentData<SpawnableBuildingData>(e).m_ZonePrefab == zone)
@@ -139,12 +146,13 @@ namespace Kalye
                 Dim(r);   // the meshes for far away too
                 if (r.name.IndexOf("_LOD", StringComparison.Ordinal) < 0) meshes[r.name.Split(' ')[0]] = r;
             }
+            MakeDecals(meshes);
             var list = JArray.Parse(Read("buildings.json"));
             int before = _made.Count; int index = -1; var missing = new List<string>();
             var fittings = new Fittings(_prefabs, all);
             // Antennas and dishes turn up a little later than the rest while the game starts.
             // Decal packs come last: wait until they are in and nothing more is coming. A city that loads first simply goes without.
-            bool settled = !Decals || fittings.HasDecals && all.Count == _last; _last = all.Count;
+            _calm = all.Count == _last ? _calm + 1 : 0; _last = all.Count; bool settled = !Decals || fittings.HasDecals && _calm >= 5;   // they come in bursts
             if (!now && !(fittings.Complete && settled) && _waits++ < MostWaits) return false;
             var yards = JObject.Parse(Read("yards.json")); var marks = new Dictionary<string, int>(StringComparer.Ordinal);
             var backs = new Dictionary<string, JArray>(StringComparer.Ordinal);
@@ -152,6 +160,7 @@ namespace Kalye
             foreach (JObject b in list)
             {
                 index++;
+                if ((bool?)b["part"] == true) continue;   // only its front half: it grows with its own back or not at all
                 string mesh = (string)b["mesh"], id = (string)b["id"], yard = (string)b["yard"];
                 int width = (int)b["w"], depth = (int)b["d"], own = mesh[mesh.LastIndexOf('_') + 3] - '0', rear = depth - own;
                 string lot = width + "x" + depth; marks.TryGetValue(lot, out int mark); marks[lot] = mark + 1;   // only buildings on equal lots can turn into one another
@@ -159,10 +168,15 @@ namespace Kalye
                 if (!meshes.TryGetValue(mesh, out var render)) { missing.Add(mesh); continue; }
                 RenderPrefab behind = null; if (yard != null && !meshes.TryGetValue(yard, out behind)) { missing.Add(yard); continue; }
                 // The street is at +z: the building moves forward on its deeper lot, the yard fills the rest.
-                var mounts = Shift(backs[mesh], -4f * rear); if (behind != null) mounts.Merge(Shift((JArray)yards[yard]["mounts"], 4f * own));
+                float aside = (float?)b["dx"] ?? 0f;
+                var mounts = Shift(backs[mesh], -4f * rear, aside); if (behind != null) mounts.Merge(Shift((JArray)yards[yard]["mounts"], 4f * own));
+                string slab = (string)b["slab"]; RenderPrefab way = null; float beside = (float?)b["slabx"] ?? 0f;
+                if (slab != null) { if (!meshes.TryGetValue(slab, out way)) { missing.Add(slab); continue; } mounts.Merge(Shift((JArray)yards[slab]["mounts"], -4f * rear, beside)); }
                 var props = fittings.Props(mounts, (int)b["floors"], width, index); var lights = fittings.Lights(mounts);
-                var shapes = new List<ObjectMeshInfo> { new ObjectMeshInfo { m_Mesh = render, m_Position = new float3(0f, 0f, 4f * rear), m_Rotation = quaternion.identity } };
+                var shapes = new List<ObjectMeshInfo> { new ObjectMeshInfo { m_Mesh = render, m_Position = new float3(-aside, 0f, 4f * rear), m_Rotation = quaternion.identity } };
                 if (behind != null) shapes.Add(new ObjectMeshInfo { m_Mesh = behind, m_Position = new float3(0f, 0f, -4f * own), m_Rotation = quaternion.identity });
+                if (way != null) shapes.Add(new ObjectMeshInfo { m_Mesh = way, m_Position = new float3(-beside, 0f, 4f * rear), m_Rotation = quaternion.identity });
+                var cars = (JObject)b["parking"]; if (cars != null) props = props.Concat(fittings.Bays(cars, props.Length)).ToArray();
                 for (int level = 1; level <= Levels; level++)
                 {
                     string name = NameOf(id, level);
@@ -177,6 +191,7 @@ namespace Kalye
                     holds.m_ResidentialProperties = (int)b["homes"]; holds.m_AllowedSold = (bool)b["club"] ? ClubGoods : ShopGoods; holds.m_AllowedInput = Signature(mark);
                     holds.m_AllowedManufactured = new ResourceInEditor[0]; holds.m_AllowedStored = new ResourceInEditor[0]; holds.m_SpaceMultiplier = 1f;
                     if (props.Length > 0) p.AddComponent<ObjectSubObjects>().m_SubObjects = props;
+                    if (cars != null) fittings.WayIn(p, cars, depth);
                     if (lights.Count > 0) p.AddComponent<EffectSource>().m_Effects = lights;
                     if (!_prefabs.AddPrefab(p)) throw new InvalidOperationException("the game refused " + name);
                 }
@@ -194,11 +209,18 @@ namespace Kalye
         private static bool Decals => AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "ExtraAssetsImporter");
 
         /// <summary>The same places on a deeper lot; y runs to the back.</summary>
-        private static JArray Shift(JArray mounts, float y)
+        private static JArray Shift(JArray mounts, float y, float x = 0f)
         {
             var copy = (JArray)mounts.DeepClone();
-            foreach (var m in copy) m[2] = (float)m[2] + y;
+            foreach (var m in copy) { m[2] = (float)m[2] + y; m[1] = (float)m[1] + x; }
             return copy;
+        }
+
+        /// <summary>Two versions of one warehouse with another board are still twins to the eye, and so are the two ends of a corner building.</summary>
+        private static string Front(string mesh)
+        {
+            string n = mesh.Substring(0, mesh.IndexOf('_'));
+            return n.StartsWith("KLYHardware", StringComparison.Ordinal) || n.StartsWith("KLYBodega", StringComparison.Ordinal) ? n.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7') : n.TrimEnd('L', 'R');
         }
 
         private static string NameOf(string mesh, int level) => $"{BuildingPrefix}{mesh.Substring(3)} L{level}";
@@ -222,6 +244,23 @@ namespace Kalye
             foreach (var l in e.m_SingleLights) l.intensity = Glow;
         }
 
+        /// <summary>The graffiti once more, as decals to put anywhere by hand (Find It lists them).</summary>
+        private void MakeDecals(Dictionary<string, RenderPrefab> meshes)
+        {
+            int made = 0;
+            foreach (JObject d in JArray.Parse(Read("decals.json")))
+            {
+                string id = "Kalye " + (string)d["mesh"];
+                if (!meshes.TryGetValue((string)d["mesh"], out var shape) || _prefabs.TryGetPrefab(new PrefabID(nameof(StaticObjectPrefab), id), out _)) continue;
+                if (!shape.Has<DecalProperties>()) { Mod.Log.Warn($"Kalye: {d["mesh"]} was not imported as a decal."); continue; }
+                var p = PrefabBase.Create<StaticObjectPrefab>(id);
+                p.m_Meshes = new[] { new ObjectMeshInfo { m_Mesh = shape, m_Position = float3.zero, m_Rotation = quaternion.identity } };
+                p.AddComponent<PlaceableObject>().m_ConstructionCost = 0u;
+                if (_prefabs.AddPrefab(p)) made++;
+            }
+            if (made > 0) Mod.Log.Info($"Kalye: {made} graffiti decals.");
+        }
+
         private static void Name(JArray list)
         {
             var t = new Dictionary<string, string> { [$"Assets.NAME[{ZoneName}]"] = "Kalye", [$"Assets.DESCRIPTION[{ZoneName}]"] = "Manila street frontage: shops, eateries and karaoke bars below, homes above. Lively at night, and rough. Zone it two to six cells deep: the deeper, the more goes on in the back." };
@@ -234,6 +273,7 @@ namespace Kalye
                     t[$"Assets.NAME[{id}]"] = (string)b["name"] + (side == "" ? "" : $", {side} corner") + (b["back"] == null ? "" : ", " + (string)b["back"]) + (level == 1 ? "" : $" (level {level})");
                     t[$"Assets.DESCRIPTION[{id}]"] = (string)b["corner"] == "" ? "A Kalye row building: a shop below and homes above" + (b["back"] == null ? "." : $", {b["back"]}.") : $"A Kalye street corner with shops on two streets, for the {b["corner"]} end of a block as seen from the street.";
                 }
+            foreach (JObject d in JArray.Parse(Read("decals.json"))) { t[$"Assets.NAME[Kalye {d["mesh"]}]"] = (string)d["name"]; t[$"Assets.DESCRIPTION[Kalye {d["mesh"]}]"] = "Sprayed on, no background. For walls, roads and the ground."; }
             Texts.Add(t);
         }
 

@@ -1,0 +1,12 @@
+{
+  "Surface": {
+    "materialTemplate": "DefaultDecal",
+    "floatProperties": {
+      "_Metallic": 0.0,
+      "_Smoothness": 0.15,
+      "_NormalOpacity": 0.0,
+      "_MetallicOpacity": 0.0,
+      "colossal_DecalLayerMask": 7.0
+    }
+  }
+}

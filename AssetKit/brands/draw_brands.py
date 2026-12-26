@@ -81,6 +81,8 @@ M["happy"] = mark([patch(arc(100, 162, 76, 22, 0, 330), "#6f7d86", 82, 4, 3), pa
 M["wakas"] = mark([patch(arc(100, 92, 56, 56, 180, 360) + [[156, 116], [44, 116]], "#ff9d3c", 86, 3, 3), patch([[100, 72], [122, 104], [118, 142], [100, 154], [82, 142], [78, 104]], "#ff8fb0", 87, 3, 3), patch([[52, 98], [80, 108], [96, 152], [66, 148], [48, 124]], "#ffc4d4", 88, 2, 3), patch([[148, 98], [120, 108], [104, 152], [134, 148], [152, 124]], "#ffc4d4", 89, 3, 3)],   # the sun goes down behind a lotus: the end
     [line([[8, 164], [40, 158], [70, 164], [100, 156], [82, 142], [78, 104], [100, 70], [122, 104], [118, 142], [100, 156], [66, 150], [46, 124], [50, 96], [80, 110]]), line([[120, 110], [150, 96], [154, 124], [134, 150], [100, 156], [130, 164], [160, 158], [192, 164]]), line([[84, 154], [44, 146], [22, 122], [48, 120]], 5.5), line([[116, 154], [156, 146], [178, 122], [152, 120]], 5.5), line([[46, 88], [60, 52], [100, 34], [140, 52], [154, 88]], 5.5), line([[40, 182], [70, 178], [100, 184], [130, 178], [160, 182]], 5), line([[100, 22], [100, 8]], 5), line([[48, 38], [38, 26]], 5), line([[152, 38], [162, 26]], 5)])
 
+M["kahapon"] = mark([patch(arc(100, 104, 66, 66, 0, 330), "#f4e3b8", 110, 5, 4), patch(arc(100, 104, 12, 12, 0, 330), "#b3873a", 111, 2, 1, 1)],   # a grand clock that goes the other way
+    [line(arc(100, 104, 68, 68, -80, 270) + [[86, 26], [92, 12], [108, 12], [114, 26], [104, 36]]), line([[100, 104], [100, 62]], 7), line([[100, 104], [70, 118]], 7)] + [line([[100 + 56 * math.cos(math.radians(a)), 104 + 56 * math.sin(math.radians(a))], [100 + 63 * math.cos(math.radians(a)), 104 + 63 * math.sin(math.radians(a))]], 5) for a in range(0, 360, 30)] + [line([[24, 60], [10, 88], [12, 122], [2, 112], [12, 122], [24, 114]], 5.5)])
 # Sound systems, electronics, music
 spk = lambda cx, cy, r: [line(arc(cx, cy, r, r, 0, 350), 5.5), line(arc(cx, cy, r * .42, r * .42, 0, 350), 4.5)]
 M["raon"] = mark([patch([[16, 76, .2], [184, 76, .2], [186, 176, .2], [14, 176, .2]], "#ff8a3c", 90, 5, 4), patch(arc(62, 126, 32, 32, 0, 330), "#2b1a3f", 91, 3, 2), patch([[108, 92, .2], [170, 92, .2], [170, 118, .2], [108, 118, .2]], "#fff6d8", 92, 3, 2, 1)],   # a transistor radio, long antenna
@@ -119,8 +121,9 @@ S += [("sign_anuto", "anuto", "r", "#1b2a6b", "#ffcf33", "#fff6e0", "#ffffff", "
       ("sign_boyet", "boyet", "l", "#c81f25", "#ffe14d", "#1d1b1a", "#ffffff", "Boyet's Sound", "Bangers", "SOUND SYSTEM  •  RENTAL  •  SORRY KAPITBAHAY"),
       ("sign_makati", "makati", "r", "#1c1446", "#8fdcff", "#ffffff", "#ff8fc0", "MAKATI SOUND MACHINE", "Bungee", "AMPLIFIER  •  KARAOKE  •  CONGA NOT INCLUDED"),
       ("sign_ligaya", "ligaya", "l", "#1467c8", "#ffe14d", "#10233f", "#ffffff", "Ligaya Electronics", "Paytone One", "TV  •  ELECTRIC FAN  •  REPAIR HABANG BUHAY"),
-      ("sign_andeng", "andeng", "r", "#1f3d2b", "#ffd98a", "#fff3dc", "#ffd98a", "Mang Andeng's Music Store", "Lobster", "GITARA  •  BANDURYA  •  TONO LIBRE")]
-SQUARE = {"blade_hotel": (None, "#a3123f", "#ffe14d", "HOTEL", "₱399"), "blade_manok": ("manok", "#0c6164", "#0a1f22", "", ""), "blade_mart": ("mart", "#15225f", "#fff6d8", "", ""), "poster_manok": ("manok", "#ffb52e", "#0a1f22", "BIDA MEAL", "₱99"), "label_ice": (None, "#dff3ff", "#1467c8", "YELO", "₱10")}
+      ("sign_andeng", "andeng", "r", "#1f3d2b", "#ffd98a", "#fff3dc", "#ffd98a", "Mang Andeng's Music Store", "Lobster", "GITARA  •  BANDURYA  •  TONO LIBRE"),
+      ("sign_kahapon", "kahapon", "l", "#3a1a1c", "#e6c987", "#a9763a", "#e6c987", "Gran Hotel Kahapon", "Lobster", "EST. MATAGAL NA  •  MAY MULTO  •  MAY ALMUSAL")]
+SQUARE = {"blade_parking": (None, "#1450a8", "#ffffff", "P", "₱50"), "blade_hotel": (None, "#a3123f", "#ffe14d", "HOTEL", "₱399"), "blade_manok": ("manok", "#0c6164", "#0a1f22", "", ""), "blade_mart": ("mart", "#15225f", "#fff6d8", "", ""), "poster_manok": ("manok", "#ffb52e", "#0a1f22", "BIDA MEAL", "₱99"), "label_ice": (None, "#dff3ff", "#1467c8", "YELO", "₱10")}
 
 
 def small_board(key):

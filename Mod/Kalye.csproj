@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Kalye</AssemblyName>
     <RootNamespace>Kalye</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.4.2</Version>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
@@ -17,10 +17,13 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <GameReference Include="mscorlib;System;System.Core;netstandard;Game;Colossal.Core;Colossal.Collections;Colossal.Logging;Colossal.Localization;Colossal.Mathematics;Colossal.IO.AssetDatabase;Colossal.UI;Unity.Collections;Unity.Entities;Unity.Mathematics;UnityEngine.CoreModule;Newtonsoft.Json" />
+    <GameReference Include="mscorlib;System;System.Core;netstandard;Game;Colossal.Core;Colossal.Collections;Colossal.Logging;Colossal.Localization;Colossal.Mathematics;Colossal.IO.AssetDatabase;Colossal.UI;Unity.Collections;Unity.Entities;Unity.Mathematics;UnityEngine.CoreModule;UnityEngine.ImageConversionModule;Newtonsoft.Json" />
     <Reference Include="@(GameReference)"><HintPath>$(ManagedPath)\%(Identity).dll</HintPath><Private>false</Private></Reference>
     <EmbeddedResource Include="Data\buildings.json" LogicalName="buildings.json" />
     <EmbeddedResource Include="Data\yards.json" LogicalName="yards.json" />
+    <EmbeddedResource Include="Data\decals.json" LogicalName="decals.json" />
+    <EmbeddedResource Include="Data\gravel_colour.jpg" LogicalName="gravel_colour.jpg" />
+    <EmbeddedResource Include="Data\gravel_normal.jpg" LogicalName="gravel_normal.jpg" />
     <None Include="Kalye.svg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

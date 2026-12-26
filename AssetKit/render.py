@@ -37,7 +37,7 @@ for n in row:
                 continue
             if q["kind"] == "water_tank": bpy.ops.mesh.primitive_cylinder_add(radius=.65, depth=1.7, location=(c[0], c[1], c[2] + .85))
             else:
-                d = {"aircon": (.8, .8, .55), "hvac": (1.8, 1.3, 1.2), "solar": (3.2, 2, .1), "antenna": (.06, .06, 2.4), "fire_escape": (2.6, 1.1, .1), "junk_car": (1.8, 4.2, 1.2), "junk_pile": (2, 2, .8), "dumpster": (1.9, 1.1, 1.3), "trash_bags": (.7, .7, .6)}[q["kind"]]; bpy.ops.mesh.primitive_cube_add(size=1, location=(c[0], c[1] + (.55 if q["kind"] == "fire_escape" else 0), c[2] + d[2] / 2)); bpy.context.object.scale = d
+                d = {"aircon": (.8, .8, .55), "hvac": (1.8, 1.3, 1.2), "solar": (3.2, 2, .1), "antenna": (.06, .06, 2.4), "fire_escape": (2.6, 1.1, .1), "junk_car": (1.8, 4.2, 1.2), "junk_pile": (2, 2, .8), "dumpster": (1.9, 1.1, 1.3), "trash_bags": (.7, .7, .6)}.get(q["kind"]) or (.1, .1, .1); bpy.ops.mesh.primitive_cube_add(size=1, location=(c[0], c[1] + (.55 if q["kind"] == "fire_escape" else 0), c[2] + d[2] / 2)); bpy.context.object.scale = d
             bpy.context.object.data.materials.append(prop)
     x += w
 gm = bpy.data.materials.new("g"); gm.use_nodes = True; gm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.13, .13, .13, 1); bpy.ops.mesh.primitive_plane_add(size=600); bpy.context.object.data.materials.append(gm)

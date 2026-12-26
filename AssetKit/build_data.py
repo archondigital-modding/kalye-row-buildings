@@ -5,74 +5,98 @@ so lots of four cells, the most common, come with two different backs each."""
 import json, os, random
 import build_kit as K
 ROOT = os.path.dirname(K.HERE); M = json.load(open(f"{ROOT}/docs/mounts.json"))
-# name: (name in the game, homes, club). Saves know the buildings by the first name: do not change it.
+# name: (name in the game, club). Saves know the buildings by the first name: do not change it.
 NAMES = {
-    "KLYTindahan01": ("Tindahan ni Aling Nena", 4),
-    "KLYTindahan02": ("Sari-sari Store", 4),
-    "KLYSilog01": ("Ratsilog", 4),
-    "KLYSilog02": ("Meowsilog", 6),
-    "KLYSisig01": ("Planet Sisig", 8),
-    "KLYManok01": ("Bida Manok", 8),
-    "KLYMart01": ("24 Oras Mart", 12),
-    "KLYHardware01": ("Kalye Hardware, Generic Manpower", 4),
-    "KLYBodega01": ("Kalye Bodega, Typical Travel", 6),
-    "KLYTalipapa01": ("Talipapa", 12),
-    "KLYUkay01": ("Ukay-ukay", 12),
-    "KLYKTV01": ("Red Lantern KTV", 4, True),
-    "KLYPaupahan01": ("Paupahan over the Botika", 16),
-    "KLYPaupahan02": ("Paupahan over LabadabaDoo", 8),
-    "KLYVulca01": ("Vulcanizing Shop", 4),
-    "KLYDuloL01": ("Alley Corner, left", 6),
-    "KLYDuloR01": ("Alley Corner, right", 4),
-    "KLYPautang01": ("Pautangna and Pautangnanaman", 8),
-    "KLYKanto01": ("Kanto (pata) Tim", 6),
-    "KLYDisko01": ("Hatinggabi", 2, True),
-    "KLYDisko02": ("Bahala Na!", 2, True),
-    "KLYKTV02": ("Huli ka Balbon", 2, True),
-    "KLYKTV03": ("O-beer-Taym", 6, True),
-    "KLYMasahe01": ("Sons of Borat", 4),
-    "KLYHotel01": ("Anuto Inn", 14), "KLYHotel02": ("Hotel Shoge", 22), "KLYHotel03": ("Hotel New York", 11),
-    "KLYMasahe02": ("Boys of Borat", 4), "KLYMasahe03": ("Spa There Man", 6), "KLYMasahe04": ("Happyland Spa", 4), "KLYMasahe05": ("Wakasan Spa", 6),
-    "KLYTunog01": ("Si Raon", 4), "KLYTunog02": ("Boyet's Sound, Ligaya Electronics", 8), "KLYTunog03": ("Makati Sound Machine", 12), "KLYTunog04": ("Mang Andeng's Music Store", 6),
-    "KLYEskina01R": ("Doña Malou Building", 12),
-    "KLYEskina01L": ("Doña Malou Building", 12),
-    "KLYEskina02R": ("Don Tasyo Building", 8),
-    "KLYEskina02L": ("Don Tasyo Building", 8),
-    "KLYEskina03R": ("Eskina Offices", 12),
-    "KLYEskina03L": ("Eskina Offices", 12),
-    "KLYHardware02": ("Kalye Hardware, Balikan Travel", 4),
-    "KLYHardware03": ("Kalye Hardware, Ordinary Security", 4),
-    "KLYHardware04": ("Kalye Hardware, Average Training", 4),
-    "KLYHardware05": ("Kalye Hardware, Same Day Same Pay", 4),
-    "KLYHardware06": ("Kalye Hardware, Medyo Malayo Travel", 4),
-    "KLYBodega02": ("Kalye Bodega, Gising Pa Security", 6),
-    "KLYBodega03": ("Kalye Bodega, Basta Pasado Training", 6),
-    "KLYBodega04": ("Kalye Bodega, Pwede Na Placement", 6),
-    "KLYBodega05": ("Kalye Bodega, Tulog Manok Security", 6),
-    "KLYBodega06": ("Kalye Bodega, Sakto Lang Computer", 6),
-    "KLYHardware07": ("Kalye Hardware, Ang Dating Doon", 4),
-    "KLYBodega07": ("Kalye Bodega, Unity Ministries", 6),
+    "KLYTindahan01": ("Tindahan ni Aling Nena",),
+    "KLYTindahan02": ("Sari-sari Store",),
+    "KLYSilog01": ("Ratsilog",),
+    "KLYSilog02": ("Meowsilog",),
+    "KLYSisig01": ("Planet Sisig",),
+    "KLYManok01": ("Bida Manok",),
+    "KLYMart01": ("24 Oras Mart",),
+    "KLYHardware01": ("Kalye Hardware, Generic Manpower",),
+    "KLYBodega01": ("Kalye Bodega, Typical Travel",),
+    "KLYTalipapa01": ("Talipapa",),
+    "KLYUkay01": ("Ukay-ukay",),
+    "KLYKTV01": ("Red Lantern KTV", True),
+    "KLYPaupahan01": ("Paupahan over the Botika",),
+    "KLYPaupahan02": ("Paupahan over LabadabaDoo",),
+    "KLYVulca01": ("Vulcanizing Shop",),
+    "KLYDuloL01": ("Alley Corner, left",),
+    "KLYDuloR01": ("Alley Corner, right",),
+    "KLYPautang01": ("Pautangna and Pautangnanaman",),
+    "KLYKanto01": ("Kanto (pata) Tim",),
+    "KLYDisko01": ("Hatinggabi", True),
+    "KLYDisko02": ("Bahala Na!", True),
+    "KLYKTV02": ("Huli ka Balbon", True),
+    "KLYKTV03": ("O-beer-Taym", True),
+    "KLYMasahe01": ("Sons of Borat",),
+    "KLYHotel01": ("Anuto Inn",), "KLYHotel02": ("Hotel Shoge",), "KLYHotel03": ("Hotel New York",),
+    "KLYMasahe02": ("Boys of Borat",), "KLYMasahe03": ("Spa There Man",), "KLYMasahe04": ("Happyland Spa",), "KLYMasahe05": ("Wakasan Spa",),
+    "KLYTunog01": ("Si Raon",), "KLYTunog02": ("Boyet's Sound, Ligaya Electronics",), "KLYTunog03": ("Makati Sound Machine",), "KLYTunog04": ("Mang Andeng's Music Store",),
+    "KLYLuma01": ("Gran Hotel Kahapon",), "KLYLuma06": ("Edificio Pagod",), "KLYLuma02": ("Casa Adobe",), "KLYLuma07": ("Casa Adobe Dos",), "KLYLuma03": ("Casa Balkonahe",), "KLYLuma04": ("Balkonahe ni Tim",), "KLYLuma05R": ("Luma Center",), "KLYLuma05L": ("Luma Center",),
+    "KLYModerno01": ("Moderno Terraces",), "KLYModerno02": ("Moderno Apartments",), "KLYModerno03": ("Moderno Annex",), "KLYModerno04": ("Moderno Tower",), "KLYModerno05": ("Moderno Walk-up",),
+    "KLYEskina01R": ("Doña Malou Building",),
+    "KLYEskina01L": ("Doña Malou Building",),
+    "KLYEskina02R": ("Don Tasyo Building",),
+    "KLYEskina02L": ("Don Tasyo Building",),
+    "KLYEskina03R": ("Eskina Offices",),
+    "KLYEskina03L": ("Eskina Offices",),
+    "KLYHardware02": ("Kalye Hardware, Balikan Travel",),
+    "KLYHardware03": ("Kalye Hardware, Ordinary Security",),
+    "KLYHardware04": ("Kalye Hardware, Average Training",),
+    "KLYHardware05": ("Kalye Hardware, Same Day Same Pay",),
+    "KLYHardware06": ("Kalye Hardware, Medyo Malayo Travel",),
+    "KLYBodega02": ("Kalye Bodega, Gising Pa Security",),
+    "KLYBodega03": ("Kalye Bodega, Basta Pasado Training",),
+    "KLYBodega04": ("Kalye Bodega, Pwede Na Placement",),
+    "KLYBodega05": ("Kalye Bodega, Tulog Manok Security",),
+    "KLYBodega06": ("Kalye Bodega, Sakto Lang Computer",),
+    "KLYHardware07": ("Kalye Hardware, Ang Dating Doon",),
+    "KLYBodega07": ("Kalye Bodega, Unity Ministries",),
 }
-BACK = {"wall": "walled backyard", "park": "parking at the back", "wing": "extension at the back", "row": "rental rooms at the back", "steps": "shacks at the back", "bits": "lean-tos at the back"}
-MORE = {"wall": lambda w, d: 0, "park": lambda w, d: 0, "wing": lambda w, d: 2 * min(2, d), "row": lambda w, d: 2 * w, "steps": lambda w, d: w * min(2, d), "bits": lambda w, d: w}
+WHOLE = {"KLYLuma01": "KLYLikod38"}   # these come with a back of their own, five cells deep, and never without
+BACK = {"court": "galleries, staff rooms and kitchens around a yard", "cars": "parking at the back", "wall": "walled backyard", "wing": "extension at the back", "row": "rental rooms at the back", "steps": "shacks at the back", "bits": "lean-tos at the back"}
+# The game would rather build whatever holds the most homes on its width, over and over. So every front holds the same per cell of width, counting the
+# shop as one; only the five-cell lots get more, or they would never beat the four-cell ones.
+HOMES = lambda w, d: 6 * w - 1 + (w if d == 5 else 0)
 
 
 def places(file): return [[q["kind"], q["x"], q["y"], q["z"], q["turn"]] + ([q["w"], q["h"]] if "w" in q else []) for q in M[file]]
 
 
+def parking(w, x, kind):
+    """Real parking behind a building on a lot of w x 4 cells, reached at x metres from its middle. The bays are the game's own, 2.9 x 5.9 m; the way in is
+    one of its invisible car paths, which ends just short of the road and finds it by itself, as at the game's own houses. y runs to the back, 0 in the middle of the lot."""
+    W = w * 8.; rows = ((3.05, 0), (12.75, 180)); aisle = 7.87; n = int((W - .7) // 2.9); slots = []; first = -(n - 1) * 1.45
+    for y, turn in rows: slots += [[round(first + 2.9 * k, 2), y, turn] for k in range(n) if turn or abs(first + 2.9 * k - x) > 3.3]
+    end = [round(first, 2), round(first + 2.9 * (n - 1), 2)]; paths = [[x, -14.5, x, aisle, 0, 1]] + [[x, aisle, e, aisle, 1, 2 + i] for i, e in enumerate(end) if abs(e - x) > 4]
+    return dict(way=kind, x=x, slots=slots, paths=paths)
+
+
 def main():
     out = []; more = []; turn = {}
     for n, s in K.P.items():
-        w, d = s["w"], s["d"]; mesh = f"{n}_{w}x{d}"; name, homes, *club = NAMES[n]; base = dict(id=mesh, mesh=mesh, w=w, d=d, name=name, floors=s["floors"], homes=homes, club=bool(club), corner={"r": "right", "l": "left"}.get(s.get("corner"), "")); out.append(dict(base, mounts=places(mesh)))
+        w, d = s["w"], s["d"]; mesh = f"{n}_{w}x{d}"; name, *club = NAMES[n]; base = dict(id=mesh, mesh=mesh, w=w, d=d, name=name, floors=s["floors"], homes=HOMES(w, d), club=bool(club), corner={"r": "right", "l": "left"}.get(s.get("corner"), "")); out.append(dict(base, mounts=places(mesh)))
+        if n in WHOLE: y = WHOLE[n]; dd = K.Y[y]["d"]; out[-1]["part"] = True; more.append(dict(base, id=f"{n}_{w}x{d + dd}", d=d + dd, homes=HOMES(w, d + dd), yard=f"{y}_{w}x{dd}", back=BACK["court"])); continue
+        if "drive" in s: out[-1]["part"] = True; continue   # a driveway has to lead to the parking, see below
         if "corner" in s: continue
         for deep, times in ([(3, 1), (4, 2), (5, 1)] if d == 2 else [(4, 1), (5, 1)]):
-            size = (w, deep - d); fits = [y for y, q in K.Y.items() if (q["w"], q["d"]) == size]; random.Random(str(size)).shuffle(fits)
+            size = (w, deep - d); fits = [y for y, q in K.Y.items() if (q["w"], q["d"]) == size and q["kind"] not in ("cars", "court")]; random.Random(str(size)).shuffle(fits)
             for t in range(times):
                 k = turn[size] = turn.get(size, -1) + 1; y = fits[k % len(fits)]; kind = K.Y[y]["kind"]
-                more.append(dict(base, id=f"{n}_{w}x{deep}{'b' * t}", d=deep, homes=homes + (0 if club else MORE[kind](*size)), yard=f"{y}_{size[0]}x{size[1]}", back=BACK[kind]))
+                more.append(dict(base, id=f"{n}_{w}x{deep}{'b' * t}", d=deep, homes=HOMES(w, deep), yard=f"{y}_{size[0]}x{size[1]}", back=BACK[kind]))
+    lots = {w: [y for y, q in K.Y.items() if q["kind"] == "cars" and q["w"] == w] for w in (2, 3)}; k = 0
+    for i, (n, s) in enumerate(K.P.items()):
+        w, d = s["w"], s["d"]; mesh = f"{n}_{w}x{d}"; name, *club = NAMES[n]
+        if n in WHOLE: continue
+        if "drive" in s: x = next(q["x"] for q in M[mesh] if q["kind"] == "drive"); wide, gap = w, {}   # through the ground floor
+        elif d == 2 and w < 3 and "corner" not in s and "lean" not in s and i % 3 == 0: k += 1; side = 1 if k % 2 else -1; wide = w + 1; x = side * (wide * 4 - 4.); gap = dict(dx=-side * 4., slab="KLYDaan01R_1x2" if side > 0 else "KLYDaan01L_1x2", slabx=x)   # past it
+        else: continue
+        y = lots[wide][i % len(lots[wide])]; more.append(dict(id=f"{n}_{wide}x4{'p' if 'drive' in s else 'g'}", mesh=mesh, w=wide, d=4, name=name, floors=s["floors"], homes=HOMES(w, 4), club=bool(club), corner="", yard=f"{y}_{wide}x2", back=BACK["cars"], **gap, parking=parking(wide, round(x, 2), "under" if "drive" in s else "beside")))
     line = lambda q: "\n " + json.dumps(q, ensure_ascii=False)
     open(f"{ROOT}/Mod/Data/buildings.json", "w", encoding="utf-8").write("[" + ",".join(map(line, out + more)) + "\n]\n")
-    open(f"{ROOT}/Mod/Data/yards.json", "w", encoding="utf-8").write("{" + ",".join(f'\n "{y}_{q["w"]}x{q["d"]}": ' + json.dumps(dict(kind=q["kind"], mounts=places(f"{y}_{q['w']}x{q['d']}"))) for y, q in K.Y.items()) + "\n}\n")
+    open(f"{ROOT}/Mod/Data/yards.json", "w", encoding="utf-8").write("{" + ",".join(f'\n "{y}_{q["w"]}x{q["d"]}": ' + json.dumps(dict(kind=q["kind"], mounts=places(f"{y}_{q['w']}x{q['d']}"))) for y, q in [*K.Y.items(), *((g, dict(q, kind="gap")) for g, q in K.G.items())]) + "\n}\n")
     kinds = [K.Y[q["yard"].split("_")[0]]["kind"] for q in more]; print(len(out), "buildings,", len(more), "with a backyard:", {k: kinds.count(k) for k in BACK}, "| unused yards", sorted({f"{y}_{q['w']}x{q['d']}" for y, q in K.Y.items()} - {q["yard"] for q in more}))
 
 
