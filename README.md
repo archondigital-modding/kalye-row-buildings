@@ -128,9 +128,10 @@ JON BON JOVI is always there, sprayed stroke by stroke onto the bare wall: somet
 
 ### Who is Jon Bon Jovi?
 
-It is an urban legend from Lucena City, in Quezon province. As the story goes, the name JON BON JOVI turns up on one wall after another, and nobody can say who writes it, or why. In Kalye he has made it to Manila.
+Call him the Lucena Banksy. It is an urban legend from Lucena City, in Quezon province: as the story goes, the name turns up on one wall after another, sprayed by hand, and nobody can say who writes it, or why. In Kalye he has made it to Manila.
 
-The real thing, in red spray paint on a sunlit wall: [The Bon Jovi Mystery](https://world-street.photography/en/photo/189643), a photograph by Julius Andres Manzano.
+- [The Bon Jovi Mystery](https://world-street.photography/en/photo/189643), a photograph by Julius Andres Manzano: the name in red spray paint on a sunlit wall.
+- *A Bad Name*, a student documentary from Far Eastern University about two street artists, takes in "an enigmatic graffiti which read 'Bon Jovi'" ([Daily Guardian, January 25, 2025](https://www.dailyguardian.com.ph/blog/student-documentarists-feature-street-artists)).
 
 The stencilled portraits are the running joke that goes with it. Somebody took the trouble to spray an interesting face right next to the name, so surely that must be him. It never is. There are several portraits on the walls of Kalye, and **none of them is Jon Bon Jovi**. Please do not report this as a bug.
 
