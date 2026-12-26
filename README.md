@@ -126,6 +126,14 @@ The lots are four cells deep.
 
 JON BON JOVI is always there, sprayed stroke by stroke onto the bare wall: sometimes the whole name, sometimes only a small "bon jovi", never twice the same. On some walls there is a stencilled face beside it.
 
+### Who is Jon Bon Jovi?
+
+It is an urban legend from Lucena City, in Quezon province. As the story goes, the name JON BON JOVI turns up on one wall after another, and nobody can say who writes it, or why. In Kalye he has made it to Manila.
+
+The stencilled portraits are the running joke that goes with it. Somebody took the trouble to spray an interesting face right next to the name, so surely that must be him. It never is. There are several portraits on the walls of Kalye, and **none of them is Jon Bon Jovi**. Please do not report this as a bug.
+
+### The decals
+
 The same graffiti are in Find It as decals of their own: search for "Kalye Graffiti". There are 13, for walls, roads and the ground, without a background. In `Assets/` they are the `KLYGraffiti` folders.
 
 ![The graffiti decals](docs/decals.jpg)
@@ -202,7 +210,7 @@ A face of your own: `python AssetKit/build_faces.py name photo.jpg x0 y0 x1 y1` 
 
 ![The made-up brands](docs/brands.png)
 
-All shops, hotels, spas, clubs, offices, churches and buildings on the signs are invented and not meant to be any real one. The JON BON JOVI scrawls are a nod to an urban legend of Lucena City.
+All shops, hotels, spas, clubs, offices, churches and buildings on the signs are invented and not meant to be any real one. The JON BON JOVI scrawls are a nod to an urban legend of Lucena City, see [Who is Jon Bon Jovi?](#who-is-jon-bon-jovi). They have nothing to do with the singer or the band.
 
 ## AI disclosure
 
