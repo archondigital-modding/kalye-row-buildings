@@ -1,0 +1,8 @@
+{
+  "sharedAssets": {
+    "*{Model}/_BaseColorMap": "../KLYAtlas/KLYAtlas_BaseColor.png",
+    "*{Model}/_NormalMap": "../KLYAtlas/KLYAtlas_Normal.png",
+    "*{Model}/_MaskMap": "../KLYAtlas/KLYAtlas_MaskMap.png",
+    "*{Model}/_Emissive": "../KLYAtlas/KLYAtlas_Emissive.png"
+  }
+}

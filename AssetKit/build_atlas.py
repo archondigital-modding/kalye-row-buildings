@@ -24,7 +24,10 @@ CROPS = {
     "plants": ("d315ed", (339, 538, 680, 668), (256, 98), 2.6, .15),
 }
 PAINT = {"p_cream": (214, 202, 172), "p_white": (212, 210, 202), "p_pink": (206, 160, 148), "p_mint": (158, 190, 170), "p_blue": (140, 168, 190), "p_yellow": (218, 188, 116), "p_grey": (160, 160, 156), "p_brick": (168, 98, 78), "p_night": (58, 46, 72)}
-IRON = {"iron_grey": ((158, 162, 164), .34), "iron_rust": ((138, 122, 110), .74), "iron_red": ((164, 84, 68), .3), "iron_green": ((92, 128, 112), .32)}
+FRESH = {"f_white": (232, 231, 224), "f_coral": (212, 124, 102), "f_sky": (118, 164, 194), "f_lime": (168, 188, 112), "f_lavender": (164, 152, 190), "f_sun": (232, 190, 96)}   # painted this year
+IRON = {"iron_grey": ((158, 162, 164), .34), "iron_rust": ((138, 122, 110), .74), "iron_red": ((164, 84, 68), .3), "iron_green": ((92, 128, 112), .32),
+        "iron_new": ((190, 197, 202), .04), "iron_blue": ((66, 100, 148), .16), "iron_maroon": ((118, 50, 46), .2), "iron_cream": ((192, 178, 146), .36), "iron_brown": ((112, 70, 48), .9), "iron_tar": ((104, 100, 96), .5)}
+RIBBED = {"iron_blue", "iron_maroon", "iron_cream"}   # long-span sheets: flat pans between narrow ribs, not waves
 FLAT = {"dark": ((26, 23, 21), 0, .1), "steel": ((120, 122, 122), .6, .4), "trim": ((196, 192, 182), 0, .2), 
         "red": ((178, 44, 38), 0, .35), "green": ((32, 108, 78), 0, .35), "blue": ((34, 74, 150), 0, .35), "yellow": ((232, 182, 44), 0, .35), "orange": ((222, 116, 40), 0, .35), "teal": ((14, 92, 96), 0, .35), "navy": ((24, 36, 98), 0, .35), "tank": ((66, 128, 176), .2, .5), "lamp": ((246, 242, 226), 0, .3), "soffit": ((158, 156, 148), 0, .2), "pave": ((150, 146, 138), 0, .15), "wire": ((22, 22, 22), 0, .3)}
 ADS = {"ad_wide1": ((250, 113), 2.8, ("CASH IN",), (24, 92, 190), (255, 255, 255)), "ad_wide2": ((250, 113), 2.8, ("PADALA",), (30, 120, 96), (255, 255, 255)), "ad_wide3": ((250, 125), 2.8, ("BAYAD BILLS", "DITO NA"), (245, 245, 240), (28, 64, 150)),
@@ -36,7 +39,7 @@ SIGNS = { "sign_hardware": ("TATLONG BITUIN HARDWARE", "SEMENTO • YERO • PIN
     "sign_ukay": ("UKAY-UKAY", "BAGONG BUKAS! ALL ITEMS ₱50", (252, 222, 50), (30, 30, 30), "fat"),
     "sign_palengke": ("TALIPAPA NG BAYAN", "ISDA • KARNE • GULAY", (34, 116, 74), (255, 250, 230), "cond"), "sign_botika": ("BOTIKA SAN ROQUE", "GAMOT • BITAMINA", (244, 250, 246), (20, 130, 80), "cond"), "sign_bakery": ("PANADERIA DE MANILA", "MAINIT NA PANDESAL", (250, 232, 196), (134, 66, 28), "script"),
     "sign_vulca": ("VULCANIZING", "24 HRS • WELDING", (250, 250, 246), (190, 26, 26), "fat")}
-BRANDS = ["nena", "ratsilog", "meowsilog", "sisig", "katim", "bacon", "laba", "utang", "utangnaman", "adobo", "fastfood", "convenience", "masahe"]   # our own, from brands/draw_brands.py
+BRANDS = ["nena", "ratsilog", "meowsilog", "sisig", "katim", "bacon", "laba", "utang", "utangnaman", "adobo", "fastfood", "convenience", "masahe"]; SMALLER = ["anuto", "shoge", "newyork", "boys", "there", "happyland", "wakasan", "raon", "boyet", "makati", "ligaya", "andeng"]   # our own, from brands/draw_brands.py
 GF = "/usr/share/fonts/truetype/google-fonts"
 
 
@@ -81,29 +84,37 @@ def sign(name, size=(560, 102)):
     return np.clip(a * (.84 + .24 * fractal(*size, 26))[..., None], 0, 255)
 
 
-def shutter(base, size=(400, 275)):
+def shutter(base, size=(310, 213)):
     w, h = size; y = np.arange(h); s = (.80 + .2 * np.sin(y / h * 28 * 2 * np.pi))[:, None].repeat(w, 1); n = fractal(w, h, 40); r = np.clip((n - .56) * 4, 0, .6)[..., None]
     a = np.array(base, np.float32) * (.86 + .24 * fractal(w, h, 60))[..., None] * s[..., None]; a = a * (1 - r) + np.array((122, 80, 58), np.float32) * r * s[..., None]
     a[:9] *= .55; a[-8:] *= .6; a[:, :5] *= .6; a[:, -5:] *= .6; ny = np.cos(y / h * 28 * 2 * np.pi)[:, None].repeat(w, 1) * .5
     return a, ny
 
 
-def painted(base, size=(360, 300)):
+def painted(base, size=(330, 276)):
     w, h = size; dark = sum(base) < 260; g = np.asarray(Image.open(f"{HERE}/source/601ab0.jpg").convert("RGB").crop((304, 263, 495, 350)).resize(size, Image.LANCZOS), np.float32); tone = g.mean(-1, keepdims=True) / g.mean()
     bare = np.clip((fractal(w, h, 44) - (.78 if dark else .66)) * 9, 0, .3 if dark else .7)[..., None]; streak = np.asarray(Image.fromarray((noise(w, 8, 5)[:8] * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
     a = np.array(base, np.float32) * (tone * .45 + .55) * (.92 + .16 * fractal(w, h, 80))[..., None]; a = a * (1 - bare) + g * bare
     return np.clip(a * (1 - .28 * np.clip((streak - .55) * 3, 0, 1) * fractal(w, h, 30))[..., None], 0, 255)
 
 
-def corrugated(base, rust, w=440, h=220, waves=26):
+def fresh(base, size=(124, 104)):
+    """New paint: hardly a mark, a little darker towards the foot of the wall, roller strokes if you look closely."""
+    w, h = size; return np.clip(np.array(base, np.float32) * (.9 + .14 * fractal(w, h, 40) + .03 * noise(w, h, 3))[..., None] * np.linspace(1.02, .94, h)[:, None, None], 0, 255)
+
+
+def corrugated(base, rust, w=276, h=138, waves=20, ribbed=False, tar=False):
     x = np.arange(w) / w * waves * 2 * np.pi; n = fractal(w, h, 30); streak = np.asarray(Image.fromarray((fractal(w, h, 14) * 255).astype(np.uint8)).resize((w, 12)).resize((w, h), Image.BICUBIC), np.float32) / 255
     k = np.clip((n * .6 + streak * .55 - (1 - rust)) * 3.2, 0, .85)[..., None]; col = np.array(base, np.float32) * (.86 + .28 * fractal(w, h, 60))[..., None]; rr = np.array((122, 80, 58), np.float32) * (.6 + .75 * fractal(w, h, 18))[..., None]
-    a = (col * (1 - k) + rr * k) * (.8 + .2 * np.sin(x))[None, :, None]
-    for lap in range(0, h, 74): a[lap:lap + 2] *= .6
-    return np.clip(a, 0, 255), -np.cos(x)[None, :].repeat(h, 0) * .62, k[..., 0]
+    wave, slope = np.sin(x), -np.cos(x)
+    if ribbed: p = (np.arange(w) / w * 9) % 1; wave = np.where(p < .16, 1., np.where(p < .24, -.7, .35)); slope = np.where(p < .05, -1., np.where((p > .12) & (p < .18), 1., 0.))
+    a = (col * (1 - k) + rr * k) * (.8 + .2 * wave)[None, :, None]
+    if tar: t = np.clip((fractal(w, h, 34) - .7) * 16, 0, 1)[..., None]; a = a * (1 - t) + np.array((44, 42, 42), np.float32) * (.8 + .3 * fractal(w, h, 9))[..., None] * t
+    for lap in range(0, h, 74 if not ribbed else h): a[lap:lap + 2] *= .6
+    return np.clip(a, 0, 255), slope[None, :].repeat(h, 0) * .62, k[..., 0]
 
 
-def tiles(base, size=(260, 234), n=(10, 9)):
+def tiles(base, size=(230, 207), n=(10, 9)):
     w, h = size; im = Image.new("RGB", size, (150, 146, 138)); d = ImageDraw.Draw(im); g = random.Random(sum(base)); cw, ch = w / n[0], h / n[1]
     for i in range(n[0]):
         for j in range(n[1]): f = g.uniform(.86, 1.08); d.rectangle((i * cw + 1, j * ch + 1, (i + 1) * cw - 2, (j + 1) * ch - 2), fill=tuple(min(255, int(c * f)) for c in base))
@@ -161,8 +172,8 @@ def cloth(k, n=40):
     return a * (.84 + .16 * np.sin(x / n * 15 + 1.2 * np.sin(y / n * 4)))[..., None]
 CLOTH = {"c_white": ((232, 230, 224), None, ""), "c_navy": ((44, 58, 96), None, ""), "c_denim": ((92, 120, 156), None, ""), "c_red": ((186, 48, 50), None, ""), "c_lime": ((176, 206, 70), None, ""), "c_black": ((44, 42, 44), None, ""), "c_khaki": ((178, 156, 112), None, ""), "c_pink": ((228, 150, 168), None, ""),
          "c_stripe": ((226, 226, 222), (60, 92, 150), "stripe"), "c_check": ((200, 74, 66), (232, 216, 200), "check"), "c_plaid": ((70, 104, 84), (226, 206, 120), "plaid"), "c_flower": ((92, 74, 142), (240, 190, 90), "flower"), "c_duster": ((236, 206, 196), (190, 70, 96), "flower"), "c_jersey": ((236, 176, 40), (80, 40, 120), "jersey"), "c_jersey2": ((186, 36, 40), (240, 240, 236), "jersey")}
-PHOTO = {"fastfood": (900, 502), "convenience": (900, 464)}   # the rest: 720 x 368
-SHOPS = ["fastfood", "convenience", "nena", "ratsilog", "meowsilog", "sisig", "katim", "bacon", "laba", "utang", "utangnaman", "adobo", "hardware", "ukay", "barber", "genmdse", "bar", "palengke", "botika", "vulca", "club1", "club2", "club3", "club4", "spa"]   # pictures in shops/, nobody in them
+PHOTO = {"fastfood": (820, 457), "convenience": (820, 423)}   # the rest: 520 x 268
+SHOPS = ["fastfood", "convenience", "nena", "ratsilog", "meowsilog", "sisig", "katim", "bacon", "laba", "utang", "utangnaman", "adobo", "hardware", "ukay", "barber", "genmdse", "bar", "palengke", "botika", "vulca", "club1", "club2", "club3", "club4", "spa", "hotel", "sound", "music"]   # pictures in shops/, nobody in them
 
 
 LIT = ["win1", "win3", "win5", "win6", "win7", "wslide", "wsteel", "wgrill"]
@@ -187,12 +198,15 @@ def glow(name, a):
     if name.startswith("sari"): return a * .6
     if name.startswith("sign_"): return a * SIGN_GLOW.get(name[5:], .75)
     if name.startswith(("blade_", "poster_")): return a * .9
-    if name.startswith(("ten_", "church_")): return a * (.5 if name[0] == "c" else .32)
+    if name.startswith(("ten_", "board_")): return a * (.5 if name[0] == "b" else .32)
     if name.startswith("ad_") : return a * .5
     if name == "lamp": return np.zeros_like(a) + (255, 244, 214)
     if name == "soffit": return np.zeros_like(a) + (84, 76, 58)
     if name == "pave": return (np.zeros_like(a) + (74, 66, 50)) * np.linspace(1, .15, h)[::1, None, None]
     return np.zeros_like(a)
+
+
+BOARDS = tuple("board_" + n for n in ("generic", "pwede", "sameday", "typical", "malayo", "balikan", "ordinary", "gising", "manok", "average", "pasado", "computer", "doon", "unity"))
 
 
 def main():
@@ -207,24 +221,30 @@ def main():
     im = Image.open(f"{HERE}/source/3472e1.jpg").convert("RGB").crop((206, 794, 410, 868)).resize((270, 135), Image.LANCZOS); b = np.concatenate([np.concatenate([np.asarray(im, np.float32)] * 2, 1)] * 2, 0)   # hollow blocks at their real size
     add("block", b * (.84 + .26 * fractal(540, 270, 110))[..., None] * (.95, .93, .9), 4.2, .12, bump=2.0)
     for n, c in PAINT.items(): add(n, painted(c), 4.2, .18, bump=1.2)
-    for n, (c, r) in IRON.items(): a, nx, k = corrugated(c, r); add(n, a, 3.0, .42 - .3 * k, .7 * (1 - k), nx)
+    for n, c in FRESH.items(): add(n, fresh(c), 4.2, .32)
+    for n, (c, r) in IRON.items(): a, nx, k = corrugated(c, r, ribbed=n in RIBBED, tar=n == "iron_tar"); add(n, a, 2.3, .42 - .3 * k, .7 * (1 - k), nx)
     for n, c in (("t_white", (206, 208, 200)), ("t_green", (92, 142, 122)), ("t_maroon", (134, 62, 56))): add(n, tiles(c), 2.4, .4, bump=1.0)
     for n, c in (("shut_grey", (170, 172, 170)), ("shut_blue", (74, 104, 150)), ("shut_green", (80, 124, 98))): a, ny = shutter(c); add(n, a, 4.2, .3, .3, ny=ny)
     for n in ("wslide", "wsteel", "wgrill"): a = window(n); add(n, a, {"wslide": 2.6, "wsteel": 2.3, "wgrill": 2.3}[n], .5, bump=1.0)
     for n in LIT: a = next(p for p in parts if p[0] == n); q = np.asarray(Image.fromarray(a[1].clip(0, 255).astype(np.uint8)).resize((int(a[1].shape[1] * .72), int(a[1].shape[0] * .72)), Image.LANCZOS), np.float32); add(n + "_lit", q, a[6], .4, bump=1.0)
-    for n, size, m in (("blade_manok", (200, 200), 1.1), ("blade_mart", (200, 200), 1.1), ("poster_manok", (200, 280), 1.0), ("label_ice", (120, 120), .7)): add(n, np.asarray(Image.open(f"{HERE}/brands/signs/{n}.png").convert("RGB").resize(size, Image.LANCZOS), np.float32), m, .3)
+    for n, size, m in (("blade_hotel", (170, 170), 1.1), ("blade_manok", (200, 200), 1.1), ("blade_mart", (200, 200), 1.1), ("poster_manok", (200, 280), 1.0), ("label_ice", (120, 120), .7)): add(n, np.asarray(Image.open(f"{HERE}/brands/signs/{n}.png").convert("RGB").resize(size, Image.LANCZOS), np.float32), m, .3)
     for n in SHOPS:
         own = next((f"{HERE}/shops/{n}.{x}" for x in ("png", "jpg") if os.path.exists(f"{HERE}/shops/{n}.{x}")), None) or sys.exit(f"missing: shops/{n}.jpg")
-        add("shop_" + n, np.asarray(Image.open(own).convert("RGB").resize(PHOTO.get(n, (608, 312)), Image.LANCZOS), np.float32), 6.0, .3)
+        add("shop_" + n, np.asarray(Image.open(own).convert("RGB").resize(PHOTO.get(n, (520, 268)), Image.LANCZOS), np.float32), 6.0, .3)
     for n in SIGNS: add(n, sign(n), 5.6, .3)
     wall = np.asarray(Image.open(f"{HERE}/source/601ab0.jpg").convert("RGB").crop((312, 270, 490, 323)).resize((300, 89), Image.LANCZOS), np.float32)
-    add("tag1", np.asarray(Image.fromarray(scrawl("JON BON JOVI", wall, (24, 22, 24), 11).clip(0, 255).astype(np.uint8)).resize((600, 178), Image.BICUBIC), np.float32), 4.6, .15); add("tag2", np.asarray(Image.fromarray(scrawl("BON JOVI", painted((120, 178, 184), (300, 89)), (28, 24, 40), 12, under="BON").clip(0, 255).astype(np.uint8)).resize((600, 178), Image.BICUBIC), np.float32), 4.6, .15); add("tag3", np.asarray(Image.fromarray(scrawl("JON BON JOVI", painted(PAINT["p_grey"], (300, 89)), (178, 28, 30), 13).clip(0, 255).astype(np.uint8)).resize((600, 178), Image.BICUBIC), np.float32), 4.6, .15)
+    add("tag1", np.asarray(Image.fromarray(scrawl("JON BON JOVI", wall, (24, 22, 24), 11).clip(0, 255).astype(np.uint8)).resize((460, 136), Image.BICUBIC), np.float32), 4.6, .15); add("tag2", np.asarray(Image.fromarray(scrawl("BON JOVI", painted((120, 178, 184), (300, 89)), (28, 24, 40), 12, under="BON").clip(0, 255).astype(np.uint8)).resize((460, 136), Image.BICUBIC), np.float32), 4.6, .15); add("tag3", np.asarray(Image.fromarray(scrawl("JON BON JOVI", painted(PAINT["p_grey"], (300, 89)), (178, 28, 30), 13).clip(0, 255).astype(np.uint8)).resize((460, 136), Image.BICUBIC), np.float32), 4.6, .15)
+    # the same hand on a hollow block wall and on two shutters, to go under and between everybody else's tags
+    add("tag_block", scrawl("JON BON JOVI", np.concatenate([b, b], 1)[:270, :910], (30, 40, 120), 14, (440, 130)), 4.6, .15)
+    for n, base, c, k in (("shut_blue", "BON JOVI", (236, 234, 226), 15), ("shut_green", "JON BON JOVI", (22, 20, 24), 16)): g = next(p for p in parts if p[0] == n); add(n + "_jovi", scrawl(base, g[1], c, k, (310, 213)), 4.2, .3, .3, ny=g[3])
     for n, w, m in (("neon_hatinggabi", 1000, 14), ("neon_bahala", 1000, 13), ("neon_lantern", 700, 6.6), ("neon_huli", 860, 12), ("neon_obeer", 760, 7)):   # by day the tubes are off: dull glass on a dark board
         a = Image.open(f"{HERE}/brands/signs/{n}.png").convert("RGB"); a = np.asarray(a.resize((w, round(w * a.height / a.width)), Image.LANCZOS), np.float32); NEON[n] = a; add(n, a * .3 + a.mean(-1, keepdims=True) * .3 + 14, m, .4)
-    for n in ("ten_malabanan", "ten_tatay", "ten_notaryo", "ten_japan", "ten_caregiver", "ten_nursing", "church_doon", "church_unity"):
-        big = n.startswith("church"); size = (800, 144) if big else (330, 110); add(n, np.asarray(Image.open(f"{HERE}/brands/signs/{n}.png").convert("RGB").resize(size, Image.LANCZOS), np.float32) * (.88 + .16 * fractal(*size, 40))[..., None], 5.6 if big else 1.5, .3)
+    for n in ("ten_malabanan", "ten_tatay", "ten_notaryo", "ten_japan", "ten_caregiver", "ten_nursing") + BOARDS:
+        big = n.startswith("board"); size = (620, 112) if big else (330, 110); add(n, np.asarray(Image.open(f"{HERE}/brands/signs/{n}.png").convert("RGB").resize(size, Image.LANCZOS), np.float32) * (.88 + .16 * fractal(*size, 40))[..., None], 5.6 if big else 1.5, .3)
+    for n in ("plate_malou", "plate_tasyo"): add(n, np.asarray(Image.open(f"{HERE}/brands/signs/{n}.png").convert("RGB").resize((330, 60), Image.LANCZOS), np.float32) * (.86 + .2 * fractal(330, 60, 30))[..., None], 3.0, .15)
     for n in BRANDS:
-        a = np.asarray(Image.open(f"{HERE}/brands/signs/sign_{n}.png").convert("RGB").resize((860, 157), Image.LANCZOS), np.float32); add("sign_" + n, a * (.88 + .18 * fractal(860, 157, 80))[..., None], 6.6, .3)
+        a = np.asarray(Image.open(f"{HERE}/brands/signs/sign_{n}.png").convert("RGB").resize((700, 128), Image.LANCZOS), np.float32); add("sign_" + n, a * (.88 + .18 * fractal(700, 128, 80))[..., None], 6.6, .3)
+    for n in SMALLER: a = np.asarray(Image.open(f"{HERE}/brands/signs/sign_{n}.png").convert("RGB").resize((600, 110), Image.LANCZOS), np.float32); add("sign_" + n, a * (.88 + .18 * fractal(600, 110, 80))[..., None], 6.6, .3)
     for n, (size, metres, lines, bg, fg) in ADS.items():
         size = (size[0] * 2, size[1] * 2)
         a = picture(n, size); add(n, board(size, lines, bg, fg) if a is None else a, metres, .3)
@@ -233,7 +253,7 @@ def main():
     col = np.zeros((SIZE, SIZE, 3), np.float32) + 90; nor = np.zeros((SIZE, SIZE, 3), np.float32) + (0, 0, 1); mask = np.zeros((SIZE, SIZE, 4), np.float32); rects = {}
     import rectpack
     emi = np.zeros((SIZE, SIZE, 3), np.float32); parts.sort(key=lambda p: p[0]); best = None
-    for algo, order in ((x, y) for x in (rectpack.MaxRectsBssf, rectpack.MaxRectsBaf, rectpack.MaxRectsBlsf, rectpack.MaxRectsBl) for y in (rectpack.SORT_AREA, rectpack.SORT_LSIDE, rectpack.SORT_SSIDE, rectpack.SORT_PERI)):
+    for algo, order in ((x, y) for x in (rectpack.MaxRectsBssf, rectpack.MaxRectsBaf, rectpack.MaxRectsBlsf, rectpack.MaxRectsBl, rectpack.SkylineMwfWm, rectpack.SkylineBlWm, rectpack.GuillotineBssfSas, rectpack.GuillotineBssfMaxas, rectpack.GuillotineBafSas) for y in (rectpack.SORT_AREA, rectpack.SORT_LSIDE, rectpack.SORT_SSIDE, rectpack.SORT_PERI, rectpack.SORT_DIFF, rectpack.SORT_RATIO)):
         pk = rectpack.newPacker(rotation=False, pack_algo=algo, sort_algo=order); [pk.add_rect(p[1].shape[1] + 2 * PAD, p[1].shape[0] + 2 * PAD, k) for k, p in enumerate(parts)]; pk.add_bin(SIZE, SIZE); pk.pack(); spots = {k: (x, y) for _, x, y, _, _, k in pk.rect_list()}
         if len(spots) == len(parts): best = spots; break
     if best is None: sys.exit(f"atlas is full: {sum((p[1].shape[0] + 2 * PAD) * (p[1].shape[1] + 2 * PAD) for p in parts) / SIZE ** 2:.0%} of the room asked for")

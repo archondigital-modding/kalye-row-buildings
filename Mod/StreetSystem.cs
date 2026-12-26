@@ -27,7 +27,7 @@ namespace Kalye
     public sealed partial class StreetSystem : GameSystemBase
     {
         public const string ZoneName = "Kalye", BuildingPrefix = "Kalye ";
-        private const int Levels = 5, ScanEvery = 120;
+        private const int Levels = 5, ScanEvery = 120, MostWaits = 90;
         private const float Crime = 40f, Noise = 12f, Glow = 0.05f;
 
         private static readonly ResourceInEditor[] ShopGoods =
@@ -37,11 +37,11 @@ namespace Kalye
         };
         private static readonly ResourceInEditor[] ClubGoods = { ResourceInEditor.Entertainment, ResourceInEditor.Beverages };
         /// <summary>Raw materials that no shop buys: leaving some out marks a building without changing who can move in.</summary>
-        private static readonly ResourceInEditor[] Marks = { ResourceInEditor.Ore, ResourceInEditor.Coal, ResourceInEditor.Stone, ResourceInEditor.Oil, ResourceInEditor.Cotton };
+        private static readonly ResourceInEditor[] Marks = { ResourceInEditor.Ore, ResourceInEditor.Coal, ResourceInEditor.Stone, ResourceInEditor.Oil, ResourceInEditor.Cotton, ResourceInEditor.Minerals };
 
         private PrefabSystem _prefabs;
         private EntityQuery _all;
-        private int _tick, _seen = -1;
+        private int _tick, _seen = -1, _waits, _last;
         private bool _failed;
         private ZonePrefab _zone;
         private readonly HashSet<string> _made = new HashSet<string>(StringComparer.Ordinal);
@@ -58,7 +58,7 @@ namespace Kalye
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
             base.OnGamePreload(purpose, mode);
-            Scan();
+            Scan(mode != GameMode.MainMenu);
         }
 
         /// <summary>What the game made of it, for the log.</summary>
@@ -81,7 +81,8 @@ namespace Kalye
             if (_tick++ % ScanEvery == 0) Scan();
         }
 
-        private void Scan()
+        /// <param name="now">A city is about to load: make the buildings even if some of the game's parts are missing.</param>
+        private void Scan(bool now = false)
         {
             if (_failed) return;
             int count = _all.CalculateEntityCount();
@@ -93,7 +94,7 @@ namespace Kalye
                     foreach (var e in entities) if (_prefabs.TryGetPrefab<PrefabBase>(e, out var p) && p != null && !string.IsNullOrEmpty(p.name)) all.Add(p);
                 if (_zone == null) _zone = MakeZone(all);
                 if (_zone == null) return;   // the game's own prefabs are not loaded yet
-                MakeBuildings(all);
+                if (!MakeBuildings(all, now)) return;
                 _seen = _all.CalculateEntityCount();
             }
             catch (Exception e)
@@ -122,13 +123,14 @@ namespace Kalye
             var goods = p.AddOrGetComponent<ZoneProperties>(); goods.m_AllowedSold = ShopGoods;
             p.AddOrGetComponent<CrimeAccumulation>().m_CrimeRate = Crime;
             p.AddOrGetComponent<ZonePollution>().m_NoisePollution = Noise;
-            p.AddOrGetComponent<UIObject>().m_Priority += 1;
+            var button = p.AddOrGetComponent<UIObject>(); button.m_Priority += 1;
+            if (Mod.Icon != null) button.m_Icon = Mod.Icon;
             if (!_prefabs.AddPrefab(p)) throw new InvalidOperationException("the game refused the zone");
             Mod.Log.Info($"Kalye: zone made from '{model.name}', group '{p.GetComponent<UIObject>().m_Group.name}'.");
             return p;
         }
 
-        private void MakeBuildings(List<PrefabBase> all)
+        private bool MakeBuildings(List<PrefabBase> all, bool now)
         {
             var meshes = new Dictionary<string, RenderPrefab>(StringComparer.Ordinal);
             foreach (var r in all.OfType<RenderPrefab>())
@@ -140,35 +142,63 @@ namespace Kalye
             var list = JArray.Parse(Read("buildings.json"));
             int before = _made.Count; int index = -1; var missing = new List<string>();
             var fittings = new Fittings(_prefabs, all);
+            // Antennas and dishes turn up a little later than the rest while the game starts.
+            // Decal packs come last: wait until they are in and nothing more is coming. A city that loads first simply goes without.
+            bool settled = !Decals || fittings.HasDecals && all.Count == _last; _last = all.Count;
+            if (!now && !(fittings.Complete && settled) && _waits++ < MostWaits) return false;
+            var yards = JObject.Parse(Read("yards.json")); var marks = new Dictionary<string, int>(StringComparer.Ordinal);
+            var backs = new Dictionary<string, JArray>(StringComparer.Ordinal);
+            foreach (JObject b in list) if (b["mounts"] != null) backs[(string)b["mesh"]] = (JArray)b["mounts"];
             foreach (JObject b in list)
             {
                 index++;
-                string mesh = (string)b["mesh"];
-                if (_made.Contains(mesh)) continue;
+                string mesh = (string)b["mesh"], id = (string)b["id"], yard = (string)b["yard"];
+                int width = (int)b["w"], depth = (int)b["d"], own = mesh[mesh.LastIndexOf('_') + 3] - '0', rear = depth - own;
+                string lot = width + "x" + depth; marks.TryGetValue(lot, out int mark); marks[lot] = mark + 1;   // only buildings on equal lots can turn into one another
+                if (_made.Contains(id)) continue;
                 if (!meshes.TryGetValue(mesh, out var render)) { missing.Add(mesh); continue; }
-                var props = fittings.Props((JArray)b["mounts"], (int)b["floors"], mesh[mesh.LastIndexOf('_') + 1] - '0'); var lights = fittings.Lights((JArray)b["mounts"]);
+                RenderPrefab behind = null; if (yard != null && !meshes.TryGetValue(yard, out behind)) { missing.Add(yard); continue; }
+                // The street is at +z: the building moves forward on its deeper lot, the yard fills the rest.
+                var mounts = Shift(backs[mesh], -4f * rear); if (behind != null) mounts.Merge(Shift((JArray)yards[yard]["mounts"], 4f * own));
+                var props = fittings.Props(mounts, (int)b["floors"], width, index); var lights = fittings.Lights(mounts);
+                var shapes = new List<ObjectMeshInfo> { new ObjectMeshInfo { m_Mesh = render, m_Position = new float3(0f, 0f, 4f * rear), m_Rotation = quaternion.identity } };
+                if (behind != null) shapes.Add(new ObjectMeshInfo { m_Mesh = behind, m_Position = new float3(0f, 0f, -4f * own), m_Rotation = quaternion.identity });
                 for (int level = 1; level <= Levels; level++)
                 {
-                    string name = NameOf(mesh, level);
+                    string name = NameOf(id, level);
                     if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), name), out _)) continue;
                     var p = PrefabBase.Create<BuildingPrefab>(name);
-                    int at = mesh.LastIndexOf('_');
-                    p.m_LotWidth = mesh[at + 1] - '0'; p.m_LotDepth = mesh[at + 3] - '0';
-                    p.m_Meshes = new[] { new ObjectMeshInfo { m_Mesh = render, m_Position = default, m_Rotation = quaternion.identity } };
+                    p.m_LotWidth = width; p.m_LotDepth = depth;
+                    // The game knows corners: these are its first choice where two streets meet, and rare anywhere else.
+                    string corner = (string)b["corner"]; if (corner != "") p.m_AccessType = corner == "right" ? BuildingAccessType.RightCorner : BuildingAccessType.LeftCorner;
+                    p.m_Meshes = shapes.ToArray();
                     var grows = p.AddComponent<SpawnableBuilding>(); grows.m_ZoneType = _zone; grows.m_Level = (byte)level; grows.m_LevelUpResources = new ResourceStackInEditor[0];
                     var holds = p.AddComponent<BuildingProperties>();
-                    holds.m_ResidentialProperties = (int)b["homes"]; holds.m_AllowedSold = (bool)b["club"] ? ClubGoods : ShopGoods; holds.m_AllowedInput = Signature(index);
+                    holds.m_ResidentialProperties = (int)b["homes"]; holds.m_AllowedSold = (bool)b["club"] ? ClubGoods : ShopGoods; holds.m_AllowedInput = Signature(mark);
                     holds.m_AllowedManufactured = new ResourceInEditor[0]; holds.m_AllowedStored = new ResourceInEditor[0]; holds.m_SpaceMultiplier = 1f;
                     if (props.Length > 0) p.AddComponent<ObjectSubObjects>().m_SubObjects = props;
                     if (lights.Count > 0) p.AddComponent<EffectSource>().m_Effects = lights;
                     if (!_prefabs.AddPrefab(p)) throw new InvalidOperationException("the game refused " + name);
                 }
-                _made.Add(mesh);
-                Mod.Log.Info($"Kalye: {mesh} ready, {props.Length} props, {lights.Count} lights, mesh from {render.bounds.min} to {render.bounds.max}.");
+                _made.Add(id);
+                Mod.Log.Info($"Kalye: {id} ready, {props.Length} props, {lights.Count} lights{(yard == null ? "" : ", behind it " + yard)}.");
             }
-            if (_made.Count == before) return;
+            if (_made.Count == before) return true;
             Name(list);
-            Mod.Log.Info($"Kalye: {_made.Count} of {list.Count} buildings in the zone.{(missing.Count > 0 ? " Not imported: " + string.Join(", ", missing) : "")}");
+            Mod.Log.Info($"Kalye: decals from other packs: {fittings.Decals}.");
+            Mod.Log.Info($"Kalye: {_made.Count} of {list.Count} buildings in the zone.{(missing.Count > 0 ? " Not imported: " + string.Join(", ", missing.Distinct()) : "")}");
+            return true;
+        }
+
+        /// <summary>The importer that decal packs use is there.</summary>
+        private static bool Decals => AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "ExtraAssetsImporter");
+
+        /// <summary>The same places on a deeper lot; y runs to the back.</summary>
+        private static JArray Shift(JArray mounts, float y)
+        {
+            var copy = (JArray)mounts.DeepClone();
+            foreach (var m in copy) m[2] = (float)m[2] + y;
+            return copy;
         }
 
         private static string NameOf(string mesh, int level) => $"{BuildingPrefix}{mesh.Substring(3)} L{level}";
@@ -194,13 +224,15 @@ namespace Kalye
 
         private static void Name(JArray list)
         {
-            var t = new Dictionary<string, string> { [$"Assets.NAME[{ZoneName}]"] = "Kalye", [$"Assets.DESCRIPTION[{ZoneName}]"] = "Manila street frontage: shops, eateries and karaoke bars below, homes above. Lively at night, and rough. Zone it two or three cells deep." };
+            var t = new Dictionary<string, string> { [$"Assets.NAME[{ZoneName}]"] = "Kalye", [$"Assets.DESCRIPTION[{ZoneName}]"] = "Manila street frontage: shops, eateries and karaoke bars below, homes above. Lively at night, and rough. Zone it two to six cells deep: the deeper, the more goes on in the back." };
             foreach (JObject b in list)
                 for (int level = 1; level <= Levels; level++)
                 {
-                    string id = NameOf((string)b["mesh"], level);
-                    t[$"Assets.NAME[{id}]"] = (string)b["name"];
-                    t[$"Assets.DESCRIPTION[{id}]"] = "A Kalye row building: a shop below and homes above.";
+                    string id = NameOf((string)b["id"], level);
+                    string side = (string)b["corner"];
+                    // Told apart in lists such as Find It; every level looks the same.
+                    t[$"Assets.NAME[{id}]"] = (string)b["name"] + (side == "" ? "" : $", {side} corner") + (b["back"] == null ? "" : ", " + (string)b["back"]) + (level == 1 ? "" : $" (level {level})");
+                    t[$"Assets.DESCRIPTION[{id}]"] = (string)b["corner"] == "" ? "A Kalye row building: a shop below and homes above" + (b["back"] == null ? "." : $", {b["back"]}.") : $"A Kalye street corner with shops on two streets, for the {b["corner"]} end of a block as seen from the street.";
                 }
             Texts.Add(t);
         }
