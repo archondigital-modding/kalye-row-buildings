@@ -130,6 +130,8 @@ JON BON JOVI is always there, sprayed stroke by stroke onto the bare wall: somet
 
 It is an urban legend from Lucena City, in Quezon province. As the story goes, the name JON BON JOVI turns up on one wall after another, and nobody can say who writes it, or why. In Kalye he has made it to Manila.
 
+The real thing, in red spray paint on a sunlit wall: [The Bon Jovi Mystery](https://world-street.photography/en/photo/189643), a photograph by Julius Andres Manzano.
+
 The stencilled portraits are the running joke that goes with it. Somebody took the trouble to spray an interesting face right next to the name, so surely that must be him. It never is. There are several portraits on the walls of Kalye, and **none of them is Jon Bon Jovi**. Please do not report this as a bug.
 
 ### The decals
