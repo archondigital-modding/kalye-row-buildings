@@ -1,0 +1,314 @@
+[
+ {
+  "name": "KLYTindahan01_1x2",
+  "floors": 3,
+  "lod0": 650,
+  "lod1": 350,
+  "lod2": 56,
+  "size": [
+   8.0,
+   17.2,
+   11.1
+  ],
+  "mounts": 7
+ },
+ {
+  "name": "KLYTindahan02_1x2",
+  "floors": 3,
+  "lod0": 542,
+  "lod1": 302,
+  "lod2": 72,
+  "size": [
+   8.0,
+   17.1,
+   13.1
+  ],
+  "mounts": 9
+ },
+ {
+  "name": "KLYSilog01_1x2",
+  "floors": 3,
+  "lod0": 678,
+  "lod1": 372,
+  "lod2": 70,
+  "size": [
+   8.4,
+   17.2,
+   13.6
+  ],
+  "mounts": 7
+ },
+ {
+  "name": "KLYSilog02_1x2",
+  "floors": 4,
+  "lod0": 768,
+  "lod1": 482,
+  "lod2": 78,
+  "size": [
+   8.0,
+   16.7,
+   17.0
+  ],
+  "mounts": 9
+ },
+ {
+  "name": "KLYSisig01_2x2",
+  "floors": 3,
+  "lod0": 844,
+  "lod1": 544,
+  "lod2": 96,
+  "size": [
+   16.0,
+   16.5,
+   13.0
+  ],
+  "mounts": 14
+ },
+ {
+  "name": "KLYManok01_2x2",
+  "floors": 3,
+  "lod0": 864,
+  "lod1": 520,
+  "lod2": 90,
+  "size": [
+   16.1,
+   16.4,
+   14.0
+  ],
+  "mounts": 14
+ },
+ {
+  "name": "KLYMart01_2x2",
+  "floors": 4,
+  "lod0": 1288,
+  "lod1": 708,
+  "lod2": 110,
+  "size": [
+   16.0,
+   16.4,
+   16.0
+  ],
+  "mounts": 14
+ },
+ {
+  "name": "KLYHardware01_2x3",
+  "floors": 3,
+  "lod0": 615,
+  "lod1": 415,
+  "lod2": 75,
+  "size": [
+   16.0,
+   24.0,
+   12.2
+  ],
+  "mounts": 8
+ },
+ {
+  "name": "KLYBodega01_3x3",
+  "floors": 3,
+  "lod0": 1013,
+  "lod1": 617,
+  "lod2": 93,
+  "size": [
+   24.0,
+   24.8,
+   13.0
+  ],
+  "mounts": 10
+ },
+ {
+  "name": "KLYTalipapa01_3x2",
+  "floors": 3,
+  "lod0": 1352,
+  "lod1": 740,
+  "lod2": 124,
+  "size": [
+   24.2,
+   16.7,
+   14.6
+  ],
+  "mounts": 14
+ },
+ {
+  "name": "KLYUkay01_2x2",
+  "floors": 4,
+  "lod0": 1130,
+  "lod1": 714,
+  "lod2": 108,
+  "size": [
+   16.3,
+   17.2,
+   16.5
+  ],
+  "mounts": 14
+ },
+ {
+  "name": "KLYKTV01_1x2",
+  "floors": 3,
+  "lod0": 528,
+  "lod1": 316,
+  "lod2": 52,
+  "size": [
+   8.0,
+   17.0,
+   11.3
+  ],
+  "mounts": 7
+ },
+ {
+  "name": "KLYPaupahan01_2x2",
+  "floors": 5,
+  "lod0": 1370,
+  "lod1": 722,
+  "lod2": 128,
+  "size": [
+   16.0,
+   16.7,
+   19.8
+  ],
+  "mounts": 14
+ },
+ {
+  "name": "KLYPaupahan02_1x2",
+  "floors": 5,
+  "lod0": 918,
+  "lod1": 540,
+  "lod2": 94,
+  "size": [
+   8.4,
+   17.2,
+   19.7
+  ],
+  "mounts": 11
+ },
+ {
+  "name": "KLYVulca01_1x2",
+  "floors": 3,
+  "lod0": 590,
+  "lod1": 308,
+  "lod2": 56,
+  "size": [
+   8.0,
+   17.0,
+   10.9
+  ],
+  "mounts": 8
+ },
+ {
+  "name": "KLYDuloL01_1x2",
+  "floors": 4,
+  "lod0": 870,
+  "lod1": 490,
+  "lod2": 86,
+  "size": [
+   10.0,
+   16.1,
+   16.3
+  ],
+  "mounts": 19
+ },
+ {
+  "name": "KLYDuloR01_1x2",
+  "floors": 3,
+  "lod0": 658,
+  "lod1": 372,
+  "lod2": 78,
+  "size": [
+   10.0,
+   17.2,
+   13.7
+  ],
+  "mounts": 10
+ },
+ {
+  "name": "KLYPautang01_2x2",
+  "floors": 3,
+  "lod0": 894,
+  "lod1": 520,
+  "lod2": 74,
+  "size": [
+   16.0,
+   17.0,
+   12.0
+  ],
+  "mounts": 10
+ },
+ {
+  "name": "KLYKanto01_1x2",
+  "floors": 4,
+  "lod0": 798,
+  "lod1": 442,
+  "lod2": 82,
+  "size": [
+   8.4,
+   17.2,
+   17.7
+  ],
+  "mounts": 9
+ },
+ {
+  "name": "KLYDisko01_3x2",
+  "floors": 3,
+  "lod0": 810,
+  "lod1": 534,
+  "lod2": 66,
+  "size": [
+   24.0,
+   16.5,
+   11.3
+  ],
+  "mounts": 13
+ },
+ {
+  "name": "KLYDisko02_2x2",
+  "floors": 3,
+  "lod0": 762,
+  "lod1": 526,
+  "lod2": 74,
+  "size": [
+   16.0,
+   16.0,
+   13.8
+  ],
+  "mounts": 15
+ },
+ {
+  "name": "KLYKTV02_2x2",
+  "floors": 3,
+  "lod0": 952,
+  "lod1": 544,
+  "lod2": 76,
+  "size": [
+   16.2,
+   16.9,
+   13.4
+  ],
+  "mounts": 9
+ },
+ {
+  "name": "KLYKTV03_1x2",
+  "floors": 4,
+  "lod0": 552,
+  "lod1": 366,
+  "lod2": 64,
+  "size": [
+   8.0,
+   16.0,
+   15.0
+  ],
+  "mounts": 11
+ },
+ {
+  "name": "KLYMasahe01_1x2",
+  "floors": 3,
+  "lod0": 626,
+  "lod1": 414,
+  "lod2": 70,
+  "size": [
+   8.0,
+   17.2,
+   13.3
+  ],
+  "mounts": 9
+ }
+]

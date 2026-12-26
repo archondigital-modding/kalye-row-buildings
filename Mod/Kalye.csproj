@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet build -c Release -p:ManagedPath="...\Cities2_Data\Managed", then copy bin/Release/Kalye.dll to Mods/Kalye in the game's user folder. -->
+  <PropertyGroup>
+    <AssemblyName>Kalye</AssemblyName>
+    <RootNamespace>Kalye</RootNamespace>
+    <Version>0.1.0</Version>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ManagedPath Condition="'$(ManagedPath)' == ''">X:\SteamLibrary\steamapps\common\Cities Skylines II\Cities2_Data\Managed</ManagedPath>
+    <!-- The game's own mscorlib, not the desktop .NET Framework one. -->
+    <FrameworkPathOverride>$(ManagedPath)</FrameworkPathOverride>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <NoStdLib>true</NoStdLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <GameReference Include="mscorlib;System;System.Core;netstandard;Game;Colossal.Core;Colossal.Collections;Colossal.Logging;Colossal.Localization;Colossal.Mathematics;Colossal.IO.AssetDatabase;Unity.Collections;Unity.Entities;Unity.Mathematics;UnityEngine.CoreModule;Newtonsoft.Json" />
+    <Reference Include="@(GameReference)"><HintPath>$(ManagedPath)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <EmbeddedResource Include="Data\buildings.json" LogicalName="buildings.json" />
+  </ItemGroup>
+</Project>

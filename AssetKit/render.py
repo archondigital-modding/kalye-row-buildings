@@ -1,0 +1,37 @@
+"""Preview: python render.py OUT.jpg street|back|sheet"""
+import bpy, math, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import build_kit as K
+out, view = sys.argv[1], sys.argv[2]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
+mat = bpy.data.materials.new("KLYAtlas"); mat.use_nodes = True; nt = mat.node_tree; b = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(f"{K.HERE}/atlas/KLYAtlas_BaseColor.png"); nt.links.new(t.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .8; mat.use_backface_culling = True
+NIGHT = int(os.environ.get("NIGHT", 0))   # 1: only what glows, 2: with stand-ins for the game's own lights
+if NIGHT:   # as in the game, glowing textures do not light anything around them: seen by the camera only
+    e = nt.nodes.new("ShaderNodeTexImage"); e.image = bpy.data.images.load(f"{K.HERE}/atlas/KLYAtlas_Emissive.png"); lp = nt.nodes.new("ShaderNodeLightPath"); nt.links.new(e.outputs[0], b.inputs["Emission Color"]); mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = 1.15; nt.links.new(lp.outputs["Is Camera Ray"], mu.inputs[0]); nt.links.new(mu.outputs[0], b.inputs["Emission Strength"])
+g = nt.nodes.new("ShaderNodeNewGeometry"); mix = nt.nodes.new("ShaderNodeMixShader"); tr = nt.nodes.new("ShaderNodeBsdfTransparent"); nt.links.new(g.outputs["Backfacing"], mix.inputs[0]); nt.links.new(b.outputs[0], mix.inputs[1]); nt.links.new(tr.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs[0])
+prop = bpy.data.materials.new("prop"); prop.use_nodes = True; prop.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.45, .5, .55, 1)
+rows = [["KLYHardware01", "KLYTindahan01", "KLYSisig01", "KLYSilog02", "KLYManok01", "KLYDuloR01", None, "KLYDuloL01", "KLYMart01", "KLYKTV01"], ["KLYBodega01", "KLYSilog01", "KLYPautang01", "KLYKanto01", "KLYUkay01", "KLYPaupahan02", "KLYPaupahan01", "KLYVulca01", "KLYTalipapa01"], ["KLYSilog01", "KLYPautang01", "KLYKanto01", "KLYPaupahan02", "KLYUkay01"], ["KLYManok01", "KLYMart01"], ["KLYMasahe01", "KLYDisko02", "KLYDisko01"], ["KLYKTV01", "KLYSilog02", "KLYSisig01", "KLYTindahan01", "KLYBodega01"], ["KLYBodega01", "KLYUkay01", "KLYHardware01"], ["KLYKTV03", "KLYKTV02", "KLYKTV01"]]
+row = rows[int(view[-1])]; x = 0; W = sum(8 if n is None else K.P[n]["w"] * 8 for n in row)
+for n in row:
+    w = 8 if n is None else K.P[n]["w"] * 8
+    if n:
+        mm = []; o = K.to_object(K.building(n, int(os.environ.get("LOD", 0)), mm), n, 1); o.location = (x + w / 2 - W / 2, K.P[n]["d"] * 4, 0)
+        for q in mm:   # grey stand-ins for the game's own props: previews only, never exported
+            c = (x + w / 2 - W / 2 + q["x"], K.P[n]["d"] * 4 + q["y"], q["z"])
+            if q["kind"].startswith("light_"):
+                if NIGHT == 2: l = bpy.data.lights.new("l", "POINT"); l.energy = {"light_shop": 150, "light_facade": 130, "light_alley": 55}.get(q["kind"], 260); l.color = {"red": (1, .2, .2), "pink": (1, .3, .6), "amber": (1, .6, .15), "green": (.3, 1, .4)}.get(q["kind"].split("_")[-1], (1, .82, .6)); l.shadow_soft_size = .25; o2 = bpy.data.objects.new("l", l); o2.location = c; sc.collection.objects.link(o2)
+                continue
+            if q["kind"] == "water_tank": bpy.ops.mesh.primitive_cylinder_add(radius=.65, depth=1.7, location=(c[0], c[1], c[2] + .85))
+            else:
+                d = {"aircon": (.8, .8, .55), "hvac": (1.8, 1.3, 1.2), "solar": (3.2, 2, .1), "antenna": (.06, .06, 2.4), "fire_escape": (2.6, 1.1, .1)}[q["kind"]]; bpy.ops.mesh.primitive_cube_add(size=1, location=(c[0], c[1] + (.55 if q["kind"] == "fire_escape" else 0), c[2] + d[2] / 2)); bpy.context.object.scale = d
+            bpy.context.object.data.materials.append(prop)
+    x += w
+gm = bpy.data.materials.new("g"); gm.use_nodes = True; gm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.13, .13, .13, 1); bpy.ops.mesh.primitive_plane_add(size=600); bpy.context.object.data.materials.append(gm)
+alley = view.startswith("alley"); back = view.startswith("back"); sun = bpy.data.objects.new("s", bpy.data.lights.new("s", "SUN")); sun.data.energy = 3.2; sun.data.angle = .02; sun.rotation_euler = (math.radians(48), 0, math.radians(-35 + (180 if back or alley else 0))); sc.collection.objects.link(sun)
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.62, .74, .9, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .75
+cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 30
+from mathutils import Vector
+alley = view.startswith("alley"); close = view.startswith("close"); pos, at = (Vector((-24, -25, 8)), Vector((-8, 5, 5.2))) if close else (Vector((-W * .12, 16 + W * .75, 26)), Vector((0, 12, 4))) if back else (Vector((-W * .1, -W * .72, 22)), Vector((0, 4, 6)))
+pos, at = (Vector((3, -29, 6)), Vector((0, 4, 6.2))) if view == "close3" else (Vector((-6, -38, 7)), Vector((0, 4, 6.4))) if view in ("close4", "close5", "close6", "close7") else (pos, at)
+pos, at = (Vector((30, 37, 9)), Vector((6, 13, 5))) if alley else (pos, at)
+cam.location = pos; cam.rotation_euler = (at - pos).to_track_quat("-Z", "Y").to_euler()
+if NIGHT: sun.data.energy = .06; sun.data.color = (.6, .7, 1); w.node_tree.nodes["Background"].inputs[0].default_value = (.05, .08, .17, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .35
+sc.render.engine = "CYCLES"; sc.cycles.samples = 40; sc.cycles.use_denoising = False; sc.cycles.sample_clamp_indirect = 1.5; sc.cycles.samples = 56 if NIGHT else 40; sc.view_settings.view_transform = "Standard"; sc.render.resolution_x, sc.render.resolution_y = (1600, 900) if close or alley else (2000, 760); sc.render.image_settings.file_format = "JPEG"; sc.render.filepath = out; bpy.ops.render.render(write_still=True)

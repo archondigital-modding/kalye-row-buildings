@@ -1,0 +1,117 @@
+# Kalye (beta)
+
+Manila street frontage for Cities: Skylines II: concrete row buildings of three to five floors, shops below and homes above, some of them half warehouse.
+They stand on their own. Place them along the street first, then let a settlement such as [Eskinita](https://github.com/archondigital-modding/eskinita) grow behind them.
+
+![At night](docs/night-street.jpg)
+![Clubs at night](docs/night-clubs.jpg)
+![KTV bars at night](docs/night-ktv.jpg)
+![Street](docs/street-b.jpg)
+![Slum side](docs/slum-side.jpg)
+![Alley](docs/alley.jpg)
+
+*Rendered in Blender. In the night pictures, light on walls and pavement comes from stand-ins for the game's own lights, see "At night". Grey tanks, boxes and poles in the pictures are stand-ins for the game's own props. They are not part of the models.*
+
+**Early test version.** The buildings import cleanly in game version 1.7.0; how they look, grow and light up is still being checked.
+
+| Folder | What it is | Floors | Homes | Triangles near / mid / far |
+|---|---|---|---|---|
+| `KLYTindahan01_1x2` | Tindahan ni Aling Nena | 3 | 4 | 650 / 350 / 56 |
+| `KLYTindahan02_1x2` | sari-sari store, side passage | 3 | 4 | 542 / 302 / 72 |
+| `KLYSilog01_1x2` | Ratsilog | 3 | 4 | 678 / 372 / 70 |
+| `KLYSilog02_1x2` | Meowsilog | 4 | 6 | 768 / 482 / 78 |
+| `KLYSisig01_2x2` | Planet Sisig, barbershop, passage in the middle | 3 | 8 | 844 / 544 / 96 |
+| `KLYManok01_2x2` | Bida Manok, fast food | 3 | 8 | 864 / 520 / 90 |
+| `KLYMart01_2x2` | 24 Oras Mart, Adobo Corner | 4 | 12 | 1,288 / 708 / 110 |
+| `KLYHardware01_2x3` | hardware store, semi-warehouse; Ang Dating Doon upstairs | 3 | 4 | 615 / 415 / 75 |
+| `KLYBodega01_3x3` | general merchandise, vulcanizing, semi-warehouse; Unity Ministries upstairs | 3 | 6 | 1,013 / 617 / 93 |
+| `KLYTalipapa01_3x2` | wet market, ukay-ukay, passage | 3 | 12 | 1,352 / 740 / 124 |
+| `KLYUkay01_2x2` | ukay-ukay, Bacon ng Tita Mo | 4 | 12 | 1,130 / 714 / 108 |
+| `KLYKTV01_1x2` | Red Lantern KTV, neon | 3 | 4 | 528 / 316 / 52 |
+| `KLYPaupahan01_2x2` | rooms for rent over a botika and a bakery, passage | 5 | 16 | 1,370 / 722 / 128 |
+| `KLYPaupahan02_1x2` | rooms for rent over LabadabaDoo | 5 | 8 | 918 / 540 / 94 |
+| `KLYVulca01_1x2` | vulcanizing shop | 3 | 4 | 590 / 308 / 56 |
+| `KLYDuloL01_1x2` | alley corner, leans left; Aling Nena | 4 | 6 | 870 / 490 / 86 |
+| `KLYDuloR01_1x2` | alley corner, leans right; closed shop | 3 | 4 | 658 / 372 / 78 |
+| `KLYPautang01_2x2` | Pautangna and Pautangnanaman, side by side | 3 | 8 | 894 / 520 / 74 |
+| `KLYKanto01_1x2` | Kanto (pata) Tim | 4 | 6 | 798 / 442 / 82 |
+| `KLYDisko01_3x2` | Hatinggabi, nightclub, red script neon | 3 | 2 | 810 / 534 / 66 |
+| `KLYDisko02_2x2` | Bahala Na!, nightclub, amber outline neon | 3 | 2 | 762 / 526 / 74 |
+| `KLYKTV02_2x2` | Huli ka Balbon, KTV, green neon | 3 | 2 | 952 / 544 / 76 |
+| `KLYKTV03_1x2` | O-beer-Taym, KTV, amber neon | 4 | 6 | 552 / 366 / 64 |
+| `KLYMasahe01_1x2` | Sons of Borat, massage spa | 3 | 4 | 626 / 414 / 70 |
+
+The numbers at the end of a name are the lot in 8 m cells, width x depth. All 24 buildings share one 4096 texture, `KLYAtlas`. For a quarter of the texture memory, replace the four files in `Assets/KLYAtlas` with those in `KLYAtlas-2048` before importing.
+
+## Beside an Eskinita settlement
+
+Eskinita is **not required**. Kalye needs no other mod or asset pack; the two just go well together.
+
+- **Lane mouths.** Eskinita treats the whole lot of a placed building as blocked, so its lanes cannot run through one. Leave one free cell (8 m) between two buildings. Put `KLYDuloR01` on the left of the gap and `KLYDuloL01` on the right: each leans 1.8 m into it, so what stays open is about 4.4 m. Eskinita's narrowest lane is about 4 m.
+- **Passages** are 1.8 m wide and go through the ground floor from the street to the back. They are for the eye only: no path runs in them.
+- **Backs** are for the slum side: airwells, verandas, extra rooms, washing. Draw the settlement area right up to the back of the lots.
+- Names start with `KLY` on purpose. Eskinita turns anything named `ESK...` or `PH...` into slum homes.
+
+## The Kalye zone
+
+The mod in `Mod/` adds a zone called **Kalye** beside the game's own mixed housing: shops below, homes above. Only these buildings grow in it, and they grow together.
+
+- **Zone it two or three cells deep** along the street; no building here is one cell deep.
+- **Same look at every level.** A Ratsilog stays a Ratsilog when it levels up.
+- **Rough, but lively.** Crime builds up at 40, against 9 in the game's own mixed zone. Shops sell convenience food, food, meals, medicine, drinks, clothes, entertainment and recreation. The clubs and KTV bars take only entertainment and drinks.
+- The game picks buildings and gaps by itself, so place the two `KLYDulo` corners by hand where a lane should start.
+
+The numbers are at the top of `Mod/StreetSystem.cs`. The zone is copied from the game's own mixed zone when the game starts, so nothing else has to be installed.
+
+## Install for testing
+
+1. Close the game. Import the folders in `Assets/` with the asset editor, `KLYAtlas` beside them. They become meshes; the mod makes the buildings out of them.
+2. Build the mod: `dotnet build Mod/Kalye.csproj -c Release -p:ManagedPath="<game>/Cities2_Data/Managed"`.
+3. Copy `Mod/bin/Release/Kalye.dll` to `Mods/Kalye/` in the game's user folder and start the game. `Logs/Kalye.log` says how many buildings are in the zone.
+
+## At night
+
+`KLYAtlas_Emissive.png` holds everything that shines: shops, signs, neon and lamps bright, about four in ten upstairs windows dim, in warm and cool white. Closed shops stay dark.
+
+- **Glow is not light.** In Cities: Skylines II a glowing texture does not light the wall next to it. The mod therefore adds real lamps: over the shop, on the wall above the sign, one at the back, and coloured ones in front of the neon. The game switches them off by day.
+- The importer sets the glow of the texture far too high; the mod turns it down. Both can be changed at the top of `Mod/StreetSystem.cs` and `Mod/Fittings.cs`.
+
+## Import
+
+Import the folders in `Assets/` with the game's asset editor and keep `KLYAtlas` beside them.
+
+HVAC units, aircons, antennas, satellite dishes, solar panels, water tanks and fire escapes are **not modelled**: the mod puts the game's own ones on. `docs/mounts.json` lists a place for each: metres from the middle of the lot, x to the right and y to the back when seen from the street, z up, and a turn in degrees. The mod reads the same list from `Mod/Data/buildings.json`.
+
+## Your own signs and shop fronts
+
+Put your picture in place of ours and build again:
+
+| What | File | Size |
+|---|---|---|
+| Shop front | `AssetKit/shops/*.jpg` | about 1280 x 660 |
+| Brand sign | `AssetKit/brands/signs/sign_*.png` | 1960 x 356 |
+| Neon, office and church signs | `AssetKit/brands/signs/neon_*`, `ten_*`, `church_*` | as they are |
+
+```
+pip install bpy numpy pillow rectpack playwright
+python AssetKit/brands/draw_brands.py        # these three only after changing a made-up sign
+python AssetKit/brands/draw_neon.py
+python AssetKit/brands/draw_tenants.py
+python AssetKit/build_atlas.py               # --plain leaves out all real ads, --half saves at 2048
+python AssetKit/build_kit.py Assets
+python AssetKit/check.py
+```
+
+![The made-up brands](docs/brands.png)
+
+All shops, clubs, offices and churches on the signs are invented and not meant to be any real one. The JON BON JOVI scrawls are a nod to an urban legend of Lucena City.
+
+## AI disclosure
+
+The scripts, models, made-up brands and texts were made with AI, using the agentic AI workflow that I also use for my clients as a professional developer. The shop fronts were made with an image generator (Meshy), and so were some pictures used for the textures. There are no people in them.
+
+## Licensing
+
+See [LICENSE.md](LICENSE.md). The ads belong to their owners and are not covered by the open licence.
+
+If you like it: [buymeacoffee.com/archondigital](https://buymeacoffee.com/archondigital).
