@@ -217,7 +217,9 @@ All shops, hotels, spas, clubs, offices, churches and buildings on the signs are
 
 ## AI disclosure
 
-The scripts, models, made-up brands and texts were made with AI, using the agentic AI workflow that I also use for my clients as a professional developer. The shop fronts were made with an image generator (Meshy), and so were some pictures used for the textures. There are no people in them.
+I'm a developer by profession, and I made Kalye with the same agentic AI workflow I use in my professional work. AI helped with the scripts, models, made-up brands and texts. The creative direction, detailing and reviewing were done by me, by hand and through that workflow.
+
+The shop fronts and some of the pictures used for the textures were made with an image generator (Meshy). There are no people in the generated shop fronts.
 
 ## Licensing
 
