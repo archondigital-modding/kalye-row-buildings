@@ -148,7 +148,18 @@ If you also have one of these decal packs, the mod finds it by itself and puts i
 
 None of them is needed, and nothing from them is included here. A city remembers the decals in it: somebody who opens it without the pack will not see them. If a city loads before the packs have finished loading, the buildings go without until the next start.
 
-The Che stencil is made from [Che-34554 1280.png](https://commons.wikimedia.org/wiki/File:Che-34554_1280.png) by Mr. Schnellerklärt, released into the public domain. The other two faces are made from photographs whose rights are not cleared: replace them (`AssetKit/build_faces.py`) before this is published.
+### How the faces were made
+
+They were not drawn freehand. `AssetKit/build_faces.py` works the way a street artist cuts a stencil from a photo:
+
+1. It cuts the face out of the picture and drops the background.
+2. It turns the picture grey and smooths it, so that skin and hair become calm patches.
+3. It posterizes it: the darkest quarter of the face, the darkest half and the darkest two thirds each become one flat spray colour. The lightest third is left out, and there the bare wall shows through.
+4. It traces the edge of every patch, drops the specks and lays the patches on the wall as thin shapes, the dark ones on top. So there is no background, and the building textures stay as they are.
+
+The colours are ours: red or blue for Post Malone, blue or grey for Jack Black. Both stencils start from photographs that are not ours, and the rights are not cleared. They are a parody, and neither man has anything to do with this pack or endorses it.
+
+Che was black and white already, so only the last step was needed. He is made from [Che-34554 1280.png](https://commons.wikimedia.org/wiki/File:Che-34554_1280.png) by Mr. Schnellerklärt, released into the public domain.
 
 ## The Kalye zone
 
@@ -223,6 +234,21 @@ The shop fronts and some of the pictures used for the textures were made with an
 
 ## Licensing
 
-See [LICENSE.md](LICENSE.md). The ads belong to their owners and are not covered by the open licence.
+| Part | Terms | You may share or reuse it? |
+|---|---|---|
+| Models, textures, shop fronts, made-up brands | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Yes, with credit: "Kalye by archondigital" and a link here |
+| Mod code in `Mod/`, and scripts: `AssetKit/**/*.py` | GPL-3.0 | Yes, under the same licence |
+| **Advertisements** (GCash, Maya, and the Globe, Smart, TNT, TM, Sun and DITO logos) | Belong to their owners. **No licence is given** | Not from us: ask the owners, or build with `--plain` |
+| **Portrait stencils** of Post Malone and Jack Black | Made from photographs that are not ours. **No licence is given** | Not from us |
+
+The full list, with the fonts, is in [LICENSE.md](LICENSE.md).
+
+**About the ads.** Shops and sari-sari stores in the Philippines are covered in these boards, so they are here as street scenery. They are promotional artwork that the brands give to stores for display. The names, logos and pictures still belong to their owners. This project is free, is not made for or paid by any of these companies, and none of them has endorsed it. The ads are in `AssetKit/ads/`, and on part of the shared texture in `Assets/KLYAtlas/` and `KLYAtlas-2048/`. If you own one and want it removed, open an issue and it will be taken out.
+
+**About the portraits.** They are a parody, see [How the faces were made](#how-the-faces-were-made). They are in `AssetKit/faces.json`, on some models, and as the decals `KLYGraffiti01` to `04`. If you are in one, or took the photograph, and want it removed, open an issue and it will be taken out.
+
+**Reusing the buildings in your own mod?** The CC BY licence covers neither the ads nor these two portraits. `--plain` leaves out the ads, but not the portraits.
+
+**All other brands and shop names** are made up. Some are jokes on well-known names. They are not those companies, and have nothing to do with them.
 
 If you like it: [buymeacoffee.com/archondigital](https://buymeacoffee.com/archondigital).
