@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Kalye</AssemblyName>
     <RootNamespace>Kalye</RootNamespace>
-    <Version>0.4.2</Version>
+    <Version>0.4.5</Version>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>

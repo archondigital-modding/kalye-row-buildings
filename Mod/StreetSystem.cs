@@ -74,12 +74,22 @@ namespace Kalye
             foreach (JObject b in JArray.Parse(Read("buildings.json")))
                 for (int level = 1; level <= Levels; level++)
                     if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), NameOf((string)b["id"], level)), out var k) && _prefabs.TryGetEntity(k, out var ke))
-                        Kinds[ke] = new NeighbourSystem.Kind { Front = Front((string)b["mesh"]), Lot = $"{b["w"]}x{b["d"]}{b["corner"]}", Level = level, Club = (bool)b["club"], Size = new float2((int)b["w"], (int)b["d"]) * 8f };
+                        Kinds[ke] = new NeighbourSystem.Kind { Front = Front((string)b["mesh"]), Lot = $"{b["w"]}x{b["d"]}{b["corner"]}", Level = level, Club = (bool)b["club"], Part = (bool?)b["part"] == true, Size = new float2((int)b["w"], (int)b["d"]) * 8f };
+            int retired = Retire();
             foreach (string mesh in _made)
                 if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), NameOf(mesh, 1)), out var p) && _prefabs.TryGetEntity(p, out var e)
                     && EntityManager.HasComponent<SpawnableBuildingData>(e) && EntityManager.GetComponentData<SpawnableBuildingData>(e).m_ZonePrefab == zone)
                 { ready++; homes += EntityManager.GetComponentData<BuildingPropertyData>(e).m_ResidentialProperties; }
-            Mod.Log.Info($"Kalye: {mode}, zone number {z.m_ZoneType.m_Index}, flags {z.m_ZoneFlags}, locked {EntityManager.HasEnabledComponent<Locked>(zone)}; {ready} buildings can grow, {homes} homes in all of them.");
+            Mod.Log.Info($"Kalye: {mode}, zone number {z.m_ZoneType.m_Index}, flags {z.m_ZoneFlags}, locked {EntityManager.HasEnabledComponent<Locked>(zone)}; {ready} buildings can grow, {homes} homes in all of them.{(retired > 0 ? $" {retired} are no longer built." : "")}");
+        }
+
+        /// <summary>Driveways without parking and the hotel without its yard: the game may know them, but not choose them. NeighbourSystem rebuilds the ones that stand.</summary>
+        private int Retire()
+        {
+            int n = 0;
+            foreach (var k in Kinds)
+                if (k.Value.Part && EntityManager.HasComponent<BuildingSpawnGroupData>(k.Key)) { EntityManager.SetSharedComponent(k.Key, new BuildingSpawnGroupData(Game.Zones.ZoneType.None)); n++; }
+            return n;
         }
 
         [Preserve]
@@ -160,7 +170,7 @@ namespace Kalye
             foreach (JObject b in list)
             {
                 index++;
-                if ((bool?)b["part"] == true) continue;   // only its front half: it grows with its own back or not at all
+                // A "part" is only a front half: it grows with its own back or not at all. It is still made, because cities from before 0.4.2 have some; see Retire.
                 string mesh = (string)b["mesh"], id = (string)b["id"], yard = (string)b["yard"];
                 int width = (int)b["w"], depth = (int)b["d"], own = mesh[mesh.LastIndexOf('_') + 3] - '0', rear = depth - own;
                 string lot = width + "x" + depth; marks.TryGetValue(lot, out int mark); marks[lot] = mark + 1;   // only buildings on equal lots can turn into one another

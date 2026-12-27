@@ -61,8 +61,33 @@ BACK = {"court": "galleries, staff rooms and kitchens around a yard", "cars": "p
 # shop as one; only the five-cell lots get more, or they would never beat the four-cell ones.
 HOMES = lambda w, d: 6 * w - 1 + (w if d == 5 else 0)
 
+OLD = {"KLYModerno01_3x2": {"3x3": "KLYLikod07_3x1", "3x4": "KLYLikod19_3x2", "3x4b": "KLYLikod17_3x2", "3x5": "KLYLikod27_3x3"}, "KLYModerno03_3x2": {"3x3": "KLYLikod08_3x1", "3x4": "KLYLikod17_3x2", "3x4b": "KLYLikod18_3x2", "3x5": "KLYLikod37_3x3"},
+       "KLYModerno04_2x2": {"2x3": "KLYLikod29_2x1", "2x4": "KLYLikod14_2x2", "2x4b": "KLYLikod16_2x2", "2x5": "KLYLikod23_2x3"}, "KLYLuma07_3x2": {"3x3": "KLYLikod07_3x1", "3x4": "KLYLikod19_3x2", "3x4b": "KLYLikod17_3x2", "3x5": "KLYLikod27_3x3"}}
 
-def places(file): return [[q["kind"], q["x"], q["y"], q["z"], q["turn"]] + ([q["w"], q["h"]] if "w" in q else []) for q in M[file]]
+def painted():
+    """Where our own faces and names are on each model: file -> [(what, x, y, z)], the middle of each."""
+    at = {}; here = [None]; face, scribble = K.face, K.scribble
+    def f(m, sd, x, z, h, out, lod, r, who): at.setdefault(here[0], []).append(("face", *sd.at(x + K.FACES[who]["w"] * h / 2, z + h / 2, 0))); return face(m, sd, x, z, h, out, lod, r, who)
+    def g(m, sd, x, z, w, h, *rest): at.setdefault(here[0], []).append(("name", *sd.at(x + w / 2, z + h / 2, 0))); return scribble(m, sd, x, z, w, h, *rest)
+    K.face, K.scribble = f, g
+    for many, build in ((K.P, K.building), (K.Y, K.backyard), (K.G, K.gap)):
+        for n, q in many.items(): here[0] = f"{n}_{q['w']}x{q['d']}"; build(n, 0)
+    K.face, K.scribble = face, scribble; return at
+
+
+PAINTED = painted()
+
+
+def covers(file, q):
+    """Would spray paint from another pack hide our own? A face never, a name on every other wall: some walls should be a mess."""
+    if q["kind"] != "decal_tag": return False
+    for what, x, y, z in PAINTED.get(file, []):
+        along, off = (q["x"] - x, q["y"] - y) if q["turn"] % 180 == 0 else (q["y"] - y, q["x"] - x)
+        if abs(off) < 1 and abs(along) < q["w"] / 2 + .8 and abs(q["z"] - z) < q["h"] / 2 + .6 and (what == "face" or random.Random(f"mess{file}{x:.0f}{y:.0f}").random() < .5): return True
+    return False
+
+
+def places(file): return [[q["kind"], q["x"], q["y"], q["z"], q["turn"]] + ([q["w"], q["h"]] if "w" in q else []) for q in M[file] if not covers(file, q)]
 
 
 def parking(w, x, kind):
@@ -94,6 +119,11 @@ def main():
         elif d == 2 and w < 3 and "corner" not in s and "lean" not in s and i % 3 == 0: k += 1; side = 1 if k % 2 else -1; wide = w + 1; x = side * (wide * 4 - 4.); gap = dict(dx=-side * 4., slab="KLYDaan01R_1x2" if side > 0 else "KLYDaan01L_1x2", slabx=x)   # past it
         else: continue
         y = lots[wide][i % len(lots[wide])]; more.append(dict(id=f"{n}_{wide}x4{'p' if 'drive' in s else 'g'}", mesh=mesh, w=wide, d=4, name=name, floors=s["floors"], homes=HOMES(w, 4), club=bool(club), corner="", yard=f"{y}_{wide}x2", back=BACK["cars"], **gap, parking=parking(wide, round(x, 2), "under" if "drive" in s else "beside")))
+    # Until 0.4.1 the driveway buildings also came with ordinary backyards. Cities from then still ask for them: known to the game, no longer built, and rebuilt where they stand.
+    first = {q["mesh"]: q for q in out}
+    for mesh, yards in OLD.items():
+        for lot, y in yards.items():
+            b = {k: v for k, v in first[mesh].items() if k != "mounts"}; deep = int(lot.split("x")[1][0]); more.append(dict(b, id=f"{mesh.split('_')[0]}_{lot}", d=deep, homes=HOMES(b["w"], deep), yard=y, back=BACK[K.Y[y.split("_")[0]]["kind"]], part=True))
     line = lambda q: "\n " + json.dumps(q, ensure_ascii=False)
     open(f"{ROOT}/Mod/Data/buildings.json", "w", encoding="utf-8").write("[" + ",".join(map(line, out + more)) + "\n]\n")
     open(f"{ROOT}/Mod/Data/yards.json", "w", encoding="utf-8").write("{" + ",".join(f'\n "{y}_{q["w"]}x{q["d"]}": ' + json.dumps(dict(kind=q["kind"], mounts=places(f"{y}_{q['w']}x{q['d']}"))) for y, q in [*K.Y.items(), *((g, dict(q, kind="gap")) for g, q in K.G.items())]) + "\n}\n")

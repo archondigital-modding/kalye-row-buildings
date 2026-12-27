@@ -124,7 +124,7 @@ The lots are four cells deep.
 
 ## Cracks and graffiti
 
-JON BON JOVI is always there, sprayed stroke by stroke onto the bare wall: sometimes the whole name, sometimes only a small "bon jovi", never twice the same. On some walls there is a stencilled face beside it.
+JON BON JOVI is always there, sprayed stroke by stroke onto the bare wall: sometimes the whole name, sometimes only a small "bon jovi", never twice the same. On some walls there is a stencilled face beside it. Graffiti from other decal packs keeps off the faces.
 
 ### Who is Jon Bon Jovi?
 

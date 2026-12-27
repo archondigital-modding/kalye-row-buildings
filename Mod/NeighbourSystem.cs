@@ -23,7 +23,7 @@ namespace Kalye
         private const int AtOnce = 6;   // standing twins rebuilt per look, so that a city does not change all at once
 
         /// <summary>What the building shows to the street, whatever its lot, yard and level.</summary>
-        internal struct Kind { public string Front, Lot; public int Level; public bool Club; public float2 Size; }
+        internal struct Kind { public string Front, Lot; public int Level; public bool Club, Part; public float2 Size; }
 
         private StreetSystem _street;
         private EntityQuery _buildings;
@@ -57,7 +57,7 @@ namespace Kalye
                     }
                     if (kinds.TryGetValue(prefab, out var kind)) found.Add((e, EntityManager.GetComponentData<Transform>(e), kind, site));
                 }
-            if (found.Count < 2) return;
+            if (found.Count == 0) return;
 
             var cells = new Dictionary<int2, List<int>>();
             for (int i = 0; i < found.Count; i++)
@@ -73,18 +73,17 @@ namespace Kalye
                     if (cells.TryGetValue(c + new int2(x, y), out var list)) foreach (int j in list) if (j != i && Touch(found[i].at, found[i].kind, found[j].at, found[j].kind)) yield return j;
             }
 
-            int rebuilt = 0, changed = 0, twins = 0;
+            int rebuilt = 0, changed = 0, twins = 0, parts = 0;
             // Sites first: changing those costs nothing.
             foreach (int i in Enumerable.Range(0, found.Count).OrderBy(i => found[i].site ? 0 : 1).ThenBy(i => found[i].e.Index))
             {
                 var me = found[i]; var around = NextTo(i).ToList();
-                if (!around.Any(j => found[j].kind.Front == me.kind.Front)) continue;
-                twins++;
-                if (!me.site && rebuilt >= AtOnce) continue;
+                if (me.kind.Part) parts++; else if (around.Any(j => found[j].kind.Front == me.kind.Front)) twins++; else continue;
+                if (!me.site && !me.kind.Part && rebuilt >= AtOnce) continue;
                 var taken = new HashSet<string>(around.Select(j => found[j].kind.Front), StringComparer.Ordinal);
                 // Next but one as well, if there is enough to choose from.
                 var near = new HashSet<string>(around.SelectMany(NextTo).Select(j => found[j].kind.Front), StringComparer.Ordinal);
-                var may = kinds.Where(k => k.Value.Lot == me.kind.Lot && k.Value.Level == me.kind.Level && !taken.Contains(k.Value.Front)
+                var may = kinds.Where(k => k.Value.Lot == me.kind.Lot && k.Value.Level == me.kind.Level && !k.Value.Part && !taken.Contains(k.Value.Front)
                     && (me.site || k.Value.Club == me.kind.Club)).ToList();   // the shop in a standing one must still be able to sell its goods
                 if (may.Count == 0) continue;
                 var best = may.Where(k => !near.Contains(k.Value.Front)).ToList(); if (best.Count > 0) may = best;
@@ -93,7 +92,7 @@ namespace Kalye
                 else { EntityManager.AddComponentData(me.e, new UnderConstruction { m_NewPrefab = pick.Key, m_Progress = byte.MaxValue }); rebuilt++; }
                 found[i] = (me.e, me.at, pick.Value, true);
             }
-            if (changed + rebuilt > 0 && _told++ < 40) Mod.Log.Info($"Kalye: {found.Count} buildings, {twins} beside a twin: {changed} sites and {rebuilt} standing ones become something else.");
+            if (changed + rebuilt > 0 && _told++ < 40) Mod.Log.Info($"Kalye: {found.Count} buildings, {twins} beside a twin{(parts > 0 ? $", {parts} no longer built" : "")}: {changed} sites and {rebuilt} standing ones become something else.");
         }
 
         /// <summary>Side by side along the same street, or around the same corner.</summary>
