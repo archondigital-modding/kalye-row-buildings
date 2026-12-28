@@ -31,6 +31,9 @@ namespace Kalye
             // Prefabs made at run time must be there before the game initialises new prefabs in the same phase.
             try { updateSystem.UpdateBefore<StreetSystem, Game.Prefabs.PrefabInitializeSystem>(SystemUpdatePhase.PrefabUpdate); }
             catch (Exception e) { Log.Error(e, "Kalye could not start"); }
+            try { updateSystem.UpdateAt<BillboardSystem>(SystemUpdatePhase.GameSimulation); updateSystem.UpdateAt<BillboardToolSystem>(SystemUpdatePhase.PreTool);
+                  updateSystem.UpdateBefore<BillboardCheckSystem, Game.Tools.ValidationSystem>(SystemUpdatePhase.ModificationEnd); updateSystem.UpdateAfter<BillboardCheckedSystem, Game.Tools.ValidationSystem>(SystemUpdatePhase.ModificationEnd); }
+            catch (Exception e) { Log.Error(e, "Kalye cannot put up billboards"); }
             try { updateSystem.UpdateAt<NeighbourSystem>(SystemUpdatePhase.GameSimulation); }
             catch (Exception e) { Log.Error(e, "Kalye cannot keep twins apart"); }
         }

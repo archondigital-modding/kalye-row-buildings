@@ -23,7 +23,7 @@ namespace Kalye
         private const int AtOnce = 6;   // standing twins rebuilt per look, so that a city does not change all at once
 
         /// <summary>What the building shows to the street, whatever its lot, yard and level.</summary>
-        internal struct Kind { public string Front, Lot; public int Level; public bool Club, Part; public float2 Size; }
+        internal struct Kind { public string Front, Lot; public int Level; public bool Club, Part, Ads; public float2 Size; }
 
         private StreetSystem _street;
         private EntityQuery _buildings;
@@ -83,7 +83,7 @@ namespace Kalye
                 var taken = new HashSet<string>(around.Select(j => found[j].kind.Front), StringComparer.Ordinal);
                 // Next but one as well, if there is enough to choose from.
                 var near = new HashSet<string>(around.SelectMany(NextTo).Select(j => found[j].kind.Front), StringComparer.Ordinal);
-                var may = kinds.Where(k => k.Value.Lot == me.kind.Lot && k.Value.Level == me.kind.Level && !k.Value.Part && !taken.Contains(k.Value.Front)
+                var may = kinds.Where(k => k.Value.Lot == me.kind.Lot && k.Value.Level == me.kind.Level && !k.Value.Part && !k.Value.Ads && !taken.Contains(k.Value.Front)
                     && (me.site || k.Value.Club == me.kind.Club)).ToList();   // the shop in a standing one must still be able to sell its goods
                 if (may.Count == 0) continue;
                 var best = may.Where(k => !near.Contains(k.Value.Front)).ToList(); if (best.Count > 0) may = best;

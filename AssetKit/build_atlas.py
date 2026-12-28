@@ -29,7 +29,7 @@ FRESH = {"f_white": (232, 231, 224), "f_coral": (212, 124, 102), "f_sky": (118, 
 IRON = {"iron_grey": ((158, 162, 164), .34), "iron_rust": ((138, 122, 110), .74), "iron_red": ((164, 84, 68), .3), "iron_green": ((92, 128, 112), .32),
         "iron_new": ((190, 197, 202), .04), "iron_blue": ((66, 100, 148), .16), "iron_maroon": ((118, 50, 46), .2), "iron_cream": ((192, 178, 146), .36), "iron_brown": ((112, 70, 48), .9), "iron_tar": ((104, 100, 96), .5)}
 RIBBED = {"iron_blue", "iron_maroon", "iron_cream"}   # long-span sheets: flat pans between narrow ribs, not waves
-FLAT = {"dark": ((26, 23, 21), 0, .1), "terra": ((166, 80, 68), 0, .2), "plaster": ((226, 222, 210), 0, .2), "jade": ((62, 138, 100), 0, .2), "mustard": ((222, 164, 36), .1, .4), "slate": ((120, 126, 136), .2, .4), "beige": ((190, 184, 164), 0, .2), "steel": ((120, 122, 122), .6, .4), "trim": ((196, 192, 182), 0, .2), 
+FLAT = {"dark": ((26, 23, 21), 0, .1), "soil": ((78, 54, 38), 0, .05), "terra": ((166, 80, 68), 0, .2), "plaster": ((226, 222, 210), 0, .2), "jade": ((62, 138, 100), 0, .2), "mustard": ((222, 164, 36), .1, .4), "slate": ((120, 126, 136), .2, .4), "beige": ((190, 184, 164), 0, .2), "steel": ((120, 122, 122), .6, .4), "trim": ((196, 192, 182), 0, .2), 
         "red": ((178, 44, 38), 0, .35), "green": ((32, 108, 78), 0, .35), "blue": ((34, 74, 150), 0, .35), "yellow": ((232, 182, 44), 0, .35), "orange": ((222, 116, 40), 0, .35), "teal": ((14, 92, 96), 0, .35), "navy": ((24, 36, 98), 0, .35), "tank": ((66, 128, 176), .2, .5), "lamp": ((246, 242, 226), 0, .3), "soffit": ((158, 156, 148), 0, .2), "pave": ((150, 146, 138), 0, .15), "wire": ((22, 22, 22), 0, .3)}
 ADS = {"ad_wide1": ((250, 113), 2.8, ("CASH IN",), (24, 92, 190), (255, 255, 255)), "ad_wide2": ((250, 113), 2.8, ("PADALA",), (30, 120, 96), (255, 255, 255)), "ad_wide3": ((250, 125), 2.8, ("BAYAD BILLS", "DITO NA"), (245, 245, 240), (28, 64, 150)),
        "ad_wide4": ((250, 113), 2.8, ("LOAD", "24 ORAS"), (246, 198, 40), (160, 24, 28)), "ad_wide6": ((250, 140), 3.0, ("BAYAD", "CENTER"), (18, 60, 48), (240, 250, 240)),
@@ -332,7 +332,7 @@ def glow(name, a):
     return np.zeros_like(a)
 
 
-BOARDS = tuple("board_" + n for n in ("generic", "pwede", "sameday", "typical", "malayo", "balikan", "ordinary", "gising", "manok", "average", "pasado", "computer", "doon", "unity"))
+BOARDS = tuple("board_" + n for n in ("generic", "pwede", "sameday", "typical", "malayo", "balikan", "ordinary", "gising", "manok", "average", "pasado", "computer", "doon", "unity", "malabanan"))
 
 
 def main():

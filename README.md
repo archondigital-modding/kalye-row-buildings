@@ -22,6 +22,9 @@ They stand on their own. Place them along the street first, then let a settlemen
 ![Post-war Manila fronts](docs/moderno.jpg)
 ![Street corners](docs/corners.jpg)
 ![Roofs and rotating offices](docs/roofs.jpg)
+![Billboards on the roofs](docs/preview-billboards.jpg)
+![Hatinggabi with its two billboards](docs/preview-hatinggabi.jpg)
+![Huge billboards on the walls](docs/preview-wall-billboards.jpg)
 ![Street](docs/street-b.jpg)
 ![Slum side](docs/slum-side.jpg)
 ![Alley](docs/alley.jpg)
@@ -32,41 +35,41 @@ They stand on their own. Place them along the street first, then let a settlemen
 
 | Folder | What it is | Floors | Homes | Triangles near / mid / far |
 |---|---|---|---|---|
-| `KLYTindahan01_1x2` | Tindahan ni Aling Nena | 3 | 5 | 648 / 350 / 56 |
+| `KLYTindahan01_1x2` | Tindahan ni Aling Nena | 3 | 5 | 672 / 460 / 56 |
 | `KLYTindahan02_1x2` | sari-sari store, side passage | 3 | 5 | 984 / 508 / 72 |
 | `KLYSilog01_1x2` | Ratsilog | 3 | 5 | 1,148 / 556 / 70 |
-| `KLYSilog02_1x2` | Meowsilog | 4 | 5 | 1,618 / 838 / 78 |
+| `KLYSilog02_1x2` | Meowsilog | 4 | 5 | 1,912 / 1,144 / 78 |
 | `KLYSisig01_2x2` | Planet Sisig, barbershop, passage in the middle | 3 | 11 | 1,512 / 816 / 96 |
 | `KLYManok01_2x2` | Bida Manok, fast food | 3 | 11 | 1,032 / 608 / 90 |
-| `KLYMart01_2x2` | 24 Oras Mart, Adobo Corner | 4 | 11 | 1,902 / 984 / 110 |
+| `KLYMart01_2x2` | 24 Oras Mart, Adobo Corner | 4 | 11 | 2,172 / 1,020 / 110 |
 | `KLYHardware01` to `07_2x3` | hardware store, semi-warehouse, seven different tenants upstairs | 3 | 11 | 627 / 415 / 75 |
 | `KLYBodega01` to `07_3x3` | general merchandise, vulcanizing, semi-warehouse, seven different tenants upstairs | 3 | 17 | 1,037 / 617 / 93 |
 | `KLYTalipapa01_3x2` | wet market, ukay-ukay, passage | 3 | 17 | 2,060 / 1,092 / 124 |
-| `KLYUkay01_2x2` | ukay-ukay, Bacon ng Tita Mo | 4 | 11 | 3,528 / 1,580 / 108 |
+| `KLYUkay01_2x2` | ukay-ukay, Bacon ng Tita Mo | 4 | 11 | 4,104 / 1,922 / 108 |
 | `KLYKTV01_1x2` | Red Lantern KTV, neon | 3 | 5 | 950 / 500 / 52 |
-| `KLYPaupahan01_2x2` | rooms for rent over a botika and a bakery, passage | 5 | 11 | 3,325 / 1,552 / 128 |
-| `KLYPaupahan02_1x2` | rooms for rent over LabadabaDoo | 5 | 5 | 1,776 / 908 / 94 |
+| `KLYPaupahan01_2x2` | rooms for rent over a botika and a bakery, passage | 5 | 11 | 4,417 / 1,930 / 128 |
+| `KLYPaupahan02_1x2` | rooms for rent over LabadabaDoo | 5 | 5 | 2,316 / 1,042 / 94 |
 | `KLYVulca01_1x2` | vulcanizing shop | 3 | 5 | 1,004 / 492 / 56 |
 | `KLYDuloL01_1x2` | alley corner, leans left; Aling Nena | 4 | 5 | 2,629 / 1,214 / 86 |
 | `KLYDuloR01_1x2` | alley corner, leans right; closed shop | 3 | 5 | 2,939 / 1,252 / 78 |
 | `KLYPautang01_2x2` | Pautangna and Pautangnanaman, side by side | 3 | 11 | 1,488 / 792 / 74 |
-| `KLYKanto01_1x2` | Kanto (pata) Tim | 4 | 5 | 762 / 442 / 82 |
+| `KLYKanto01_1x2` | Kanto (pata) Tim | 4 | 5 | 1,044 / 564 / 82 |
 | `KLYDisko01_3x2` | Hatinggabi, nightclub, red script neon | 3 | 17 | 1,510 / 844 / 66 |
 | `KLYDisko02_2x2` | Bahala Na!, nightclub, amber outline neon | 3 | 11 | 760 / 526 / 74 |
 | `KLYKTV02_2x2` | Huli ka Balbon, KTV, green neon | 3 | 11 | 1,414 / 764 / 76 |
 | `KLYKTV03_1x2` | O-beer-Taym, KTV, amber neon | 4 | 5 | 960 / 550 / 64 |
-| `KLYMasahe01_1x2` | Sons of Borat, massage spa | 3 | 5 | 1,104 / 598 / 70 |
-| `KLYHotel01_2x2` | Anuto Inn, LabadabaDoo | 5 | 11 | 2,982 / 1,290 / 118 |
-| `KLYHotel02_3x2` | Hotel Shoge, Happyland Spa | 5 | 17 | 1,844 / 1,052 / 140 |
-| `KLYHotel03_2x2` | Hotel New York, Adobo Corner | 4 | 11 | 2,094 / 1,048 / 108 |
+| `KLYMasahe01_1x2` | Sons of Borat, massage spa | 3 | 5 | 1,128 / 622 / 70 |
+| `KLYHotel01_2x2` | Anuto Inn, LabadabaDoo | 5 | 11 | 3,018 / 1,424 / 118 |
+| `KLYHotel02_3x2` | Hotel Shoge, Happyland Spa | 5 | 17 | 1,852 / 1,060 / 142 |
+| `KLYHotel03_2x2` | Hotel New York, Adobo Corner | 4 | 11 | 2,094 / 1,058 / 110 |
 | `KLYMasahe02_1x2` | Boys of Borat, massage spa | 3 | 5 | 516 / 306 / 56 |
-| `KLYMasahe03_1x2` | Spa There Man | 4 | 5 | 1,622 / 824 / 82 |
+| `KLYMasahe03_1x2` | Spa There Man | 4 | 5 | 1,892 / 848 / 82 |
 | `KLYMasahe04_1x2` | Happyland Spa | 3 | 5 | 1,138 / 558 / 66 |
-| `KLYMasahe05_1x2` | Wakasan Spa | 4 | 5 | 1,508 / 742 / 82 |
+| `KLYMasahe05_1x2` | Wakasan Spa | 4 | 5 | 1,556 / 778 / 82 |
 | `KLYTunog01_1x2` | Si Raon, electronics | 3 | 5 | 936 / 482 / 56 |
 | `KLYTunog02_2x2` | Boyet's Sound, Ligaya Electronics | 3 | 11 | 1,502 / 844 / 94 |
-| `KLYTunog03_2x2` | Makati Sound Machine | 4 | 11 | 1,554 / 838 / 106 |
-| `KLYTunog04_1x2` | Mang Andeng's Music Store | 4 | 5 | 990 / 542 / 78 |
+| `KLYTunog03_2x2` | Makati Sound Machine | 4 | 11 | 1,848 / 1,046 / 106 |
+| `KLYTunog04_1x2` | Mang Andeng's Music Store | 4 | 5 | 1,002 / 566 / 78 |
 | `KLYEskina01L`, `R_2x2` | street corner, Doña Malou Bldg, art deco | 4 | 11 | 3,554 / 1,744 / 174 |
 | `KLYEskina02L`, `R_2x2` | street corner, Don Tasyo Bldg, rounded pink bands | 3 | 11 | 1,562 / 862 / 118 |
 | `KLYEskina03L`, `R_2x2` | street corner, offices behind concrete sun fins | 4 | 11 | 1,586 / 1,122 / 120 |
@@ -77,9 +80,9 @@ They stand on their own. Place them along the street first, then let a settlemen
 | `KLYLuma03_2x2` | Casa Balkonahe, white, paired arches, tile roof | 4 | 11 | 4,088 / 1,948 / 230 |
 | `KLYLuma04_1x2` | Balkonahe ni Tim, small and pink | 3 | 5 | 2,010 / 914 / 126 |
 | `KLYLuma05L`, `R_2x2` | street corner, Luma Center, white deco with a red crown | 5 | 11 | 3,212 / 2,368 / 244 |
-| `KLYModerno01_3x2` | Moderno Terraces, concrete terraces, **driveway** | 6 | 17 | 3,832 / 1,576 / 202 |
-| `KLYModerno02_3x2` | Moderno Apartments, planter boxes, green fins | 6 | 17 | 2,920 / 1,836 / 238 |
-| `KLYModerno03_3x2` | Moderno Annex, grey grid and a yellow block, **driveway** | 5 | 17 | 3,505 / 1,510 / 166 |
+| `KLYModerno01_3x2` | Moderno Terraces, concrete terraces, **driveway** | 6 | 17 | 3,954 / 1,698 / 202 |
+| `KLYModerno02_3x2` | Moderno Apartments, planter boxes, green fins | 6 | 17 | 3,182 / 2,136 / 238 |
+| `KLYModerno03_3x2` | Moderno Annex, grey grid and a yellow block, **driveway** | 5 | 17 | 3,729 / 1,734 / 166 |
 | `KLYModerno04_2x2` | Moderno Tower, beige fins, green panels, **driveway** | 7 | 11 | 4,079 / 1,918 / 156 |
 | `KLYModerno05_2x2` | Moderno Walk-up, red awnings, caged balconies | 4 | 11 | 1,284 / 812 / 92 |
 | `KLYDaan01L`, `R_1x2` | open driveway beside a building | | | under 100 near |
@@ -121,6 +124,17 @@ The old Manila buildings were built properly on all sides. At the back you still
 - **Beside it**, over an open driveway one cell wide (`KLYDaan01`), on a lot one cell wider than the building.
 
 The lots are four cells deep.
+
+## Billboards
+
+Some of the wider buildings have room for a billboard: on the roof deck, on the wall, or two at once on top of Hatinggabi. The frames, catwalks and lamps are the game's own.
+
+- **Where somebody sees them.** The mod puts them up by itself, at random, on buildings near a junction, a wide road or a highway. Anywhere else only a few buildings of level 5 get one. Two are never closer than 30 m, and one that is up stays up.
+- **What is on them.** The game's own ads, the made-up brands of this pack, or Malabanan.
+- **By hand.** Search for "Kalye Billboard" in Find It: 15 pictures in six sizes, for roofs and for walls, and an "any of our brands" version that picks one for you. Point at a roof or a wall and the billboard snaps to it. This works for the game's own billboards too. While one is in your hand the game does not complain about overlapping items.
+- **The buildings themselves** are in Find It as well, with "with billboard" in the name.
+
+Your own picture: put a PNG (2.13 times as wide as it is high) in `AssetKit/brands/billboards/`, add it to `BOARDS` in `AssetKit/build_boards.py`, run that script and import the new folders.
 
 ## Cracks and graffiti
 
@@ -214,6 +228,8 @@ python AssetKit/brands/draw_tenants.py
 python AssetKit/brands/draw_boards.py
 python AssetKit/build_atlas.py               # --plain leaves out all real ads, --half saves at 2048
 python AssetKit/build_kit.py Assets
+python AssetKit/brands/draw_billboards.py    # the pictures on the billboards
+python AssetKit/build_boards.py Assets       # the billboards themselves
 python AssetKit/build_gravel.py              # the gravel of the parking lots, goes into the mod
 python AssetKit/build_data.py                # what the mod reads
 python AssetKit/build_decals.py Assets       # the graffiti as decals
@@ -239,6 +255,7 @@ The shop fronts and some of the pictures used for the textures were made with an
 | Models, textures, shop fronts, made-up brands | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Yes, with credit: "Kalye by archondigital" and a link here |
 | Mod code in `Mod/`, and scripts: `AssetKit/**/*.py` | GPL-3.0 | Yes, under the same licence |
 | **Advertisements** (GCash, Maya, and the Globe, Smart, TNT, TM, Sun and DITO logos) | Belong to their owners. **No licence is given** | Not from us: ask the owners, or build with `--plain` |
+| **Malabanan** signs and billboards | From the parody site malabananstrat.com, no copyright claimed | Yes |
 | **Portrait stencils** of Post Malone and Jack Black | Made from photographs that are not ours. **No licence is given** | Not from us |
 
 The full list, with the fonts, is in [LICENSE.md](LICENSE.md).

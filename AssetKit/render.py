@@ -20,6 +20,16 @@ def decal(q, off):   # DECALS=folder with pictures of a decal pack: a rough idea
     if n not in bpy.data.materials:
         d = bpy.data.materials.new(n); d.use_nodes = True; i = d.node_tree.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(f"{os.environ['DECALS']}/{n}.png"); d.node_tree.links.new(i.outputs[0], d.node_tree.nodes["Principled BSDF"].inputs["Base Color"]); d.node_tree.links.new(i.outputs[1], d.node_tree.nodes["Principled BSDF"].inputs["Alpha"])
     me.materials.append(bpy.data.materials[n]); sc.collection.objects.link(bpy.data.objects.new(n, me))
+def board(kind, at, turn=0):   # a picture on its frame; the frame itself is the game's, here only as an outline
+    import build_boards as BB
+    size, art = kind; art = {"any": os.environ.get("ANY", "sisig")}.get(art, art); x, z0, z1, a, b = BB.SIZE[size][:5]; e = math.radians(turn); put = lambda u, v, w: (at[0] + u * math.cos(e) - v * math.sin(e), at[1] + u * math.sin(e) + v * math.cos(e), at[2] + w); f = f"{K.HERE}/../Assets/KLYBoard{art.title()}/KLYBoard{art.title()}_BaseColor.png"; g = os.environ.get("FRAMES"); ob = lambda n, me: sc.collection.objects.link(bpy.data.objects.new(n, me))
+    if art not in bpy.data.materials:
+        d = bpy.data.materials.new(art); d.use_nodes = True; p = d.node_tree.nodes["Principled BSDF"]; p.inputs["Base Color"].default_value = (.9, .75, .2, 1)
+        if os.path.exists(f): i = d.node_tree.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(f); d.node_tree.links.new(i.outputs[0], p.inputs["Base Color"])
+    me = bpy.data.meshes.new("board"); me.from_pydata([put(u * x, -b - .012, v) for u, v in ((-1, z0), (1, z0), (1, z1), (-1, z1))], [], [(0, 1, 2, 3)]); l = me.uv_layers.new(); [setattr(l.data[i], "uv", v) for i, v in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(bpy.data.materials[art]); ob("board", me)
+    if g:
+        import numpy as np
+        q = np.load(f"{g}/{size}.npz"); me = bpy.data.meshes.new("frame"); me.from_pydata([put(-p[0], -p[2], p[1]) for p in q["v"].tolist()], [], [t[::-1] for t in q["f"].tolist()]); me.materials.append(prop); ob("frame", me)
 for n in row:
     n, _, rear = (n or "").partition("+"); n = n or None
     w = 8 if n is None else K.P[n]["w"] * 8
@@ -34,6 +44,10 @@ for n in row:
                 continue
             if q["kind"].startswith("light_"):
                 if NIGHT == 2: l = bpy.data.lights.new("l", "POINT"); l.energy = {"light_shop": 150, "light_facade": 130, "light_alley": 55}.get(q["kind"], 260); l.color = {"red": (1, .2, .2), "pink": (1, .3, .6), "amber": (1, .6, .15), "green": (.3, 1, .4)}.get(q["kind"].split("_")[-1], (1, .82, .6)); l.shadow_soft_size = .25; o2 = bpy.data.objects.new("l", l); o2.location = c; sc.collection.objects.link(o2)
+                continue
+            if q["kind"].startswith("billboard_"): board(q["kind"].split("_")[1:], c, q["turn"]); continue
+            if q["kind"] == "pot":
+                bpy.ops.mesh.primitive_cylinder_add(radius=.17, depth=.3, location=(c[0], c[1], c[2] + .15)); bpy.context.object.data.materials.append(prop); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.3, location=(c[0], c[1], c[2] + .62)); g_ = bpy.data.materials.get("leaf") or bpy.data.materials.new("leaf"); g_.use_nodes = True; g_.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.03, .1, .025, 1); bpy.context.object.data.materials.append(g_)
                 continue
             if q["kind"] == "water_tank": bpy.ops.mesh.primitive_cylinder_add(radius=.65, depth=1.7, location=(c[0], c[1], c[2] + .85))
             else:
@@ -51,4 +65,4 @@ pos, at = (Vector((30, 37, 9)), Vector((6, 13, 5))) if alley else (pos, at)
 if "CAM" in os.environ: v = [float(q) for q in os.environ["CAM"].split(",")]; pos, at = Vector(v[:3]), Vector(v[3:])   # CAM=x,y,z,x,y,z: from, to
 cam.location = pos; cam.rotation_euler = (at - pos).to_track_quat("-Z", "Y").to_euler()
 if NIGHT: sun.data.energy = .06; sun.data.color = (.6, .7, 1); w.node_tree.nodes["Background"].inputs[0].default_value = (.05, .08, .17, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .35
-sc.render.engine = "CYCLES"; sc.cycles.samples = 40; sc.cycles.use_denoising = False; sc.cycles.sample_clamp_indirect = 1.5; sc.cycles.samples = 56 if NIGHT else 40; sc.view_settings.view_transform = "Standard"; sc.render.resolution_x, sc.render.resolution_y = (1600, 900) if close or alley else (2000, 760); sc.render.image_settings.file_format = "JPEG"; sc.render.filepath = out; bpy.ops.render.render(write_still=True)
+sc.render.engine = "CYCLES"; sc.cycles.samples = 40; sc.cycles.use_denoising = False; sc.cycles.sample_clamp_indirect = 1.5; sc.cycles.samples = 56 if NIGHT else int(os.environ.get("SPP", 40)); sc.view_settings.view_transform = "Standard"; sc.render.resolution_x, sc.render.resolution_y = (1600, 900) if close or alley else (2000, 760); sc.render.image_settings.file_format = "JPEG"; sc.render.filepath = out; bpy.ops.render.render(write_still=True)

@@ -46,6 +46,8 @@ namespace Kalye
         private ZonePrefab _zone;
         /// <summary>Every building we made, by its entity; filled when a city has loaded.</summary>
         internal readonly Dictionary<Entity, NeighbourSystem.Kind> Kinds = new Dictionary<Entity, NeighbourSystem.Kind>();
+        /// <summary>From a plain building to the same one with its billboard up.</summary>
+        internal readonly Dictionary<Entity, Entity> Twins = new Dictionary<Entity, Entity>();
         private readonly HashSet<string> _made = new HashSet<string>(StringComparer.Ordinal);
 
         [Preserve]
@@ -70,17 +72,35 @@ namespace Kalye
             if (_zone == null || !_prefabs.TryGetEntity(_zone, out var zone)) return;
             var z = EntityManager.GetComponentData<ZoneData>(zone);
             int ready = 0, homes = 0;
-            Kinds.Clear();
+            Kinds.Clear(); Twins.Clear();
             foreach (JObject b in JArray.Parse(Read("buildings.json")))
                 for (int level = 1; level <= Levels; level++)
                     if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), NameOf((string)b["id"], level)), out var k) && _prefabs.TryGetEntity(k, out var ke))
-                        Kinds[ke] = new NeighbourSystem.Kind { Front = Front((string)b["mesh"]), Lot = $"{b["w"]}x{b["d"]}{b["corner"]}", Level = level, Club = (bool)b["club"], Part = (bool?)b["part"] == true, Size = new float2((int)b["w"], (int)b["d"]) * 8f };
+                    {
+                        Kinds[ke] = new NeighbourSystem.Kind { Front = Front((string)b["mesh"]), Lot = $"{b["w"]}x{b["d"]}{b["corner"]}", Level = level, Club = (bool)b["club"], Part = (bool?)b["part"] == true, Ads = b["plain"] != null, Size = new float2((int)b["w"], (int)b["d"]) * 8f };
+                        if (b["plain"] != null && _prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), NameOf((string)b["plain"], level)), out var q) && _prefabs.TryGetEntity(q, out var qe)) Twins[qe] = ke;
+                    }
             int retired = Retire();
             foreach (string mesh in _made)
                 if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), NameOf(mesh, 1)), out var p) && _prefabs.TryGetEntity(p, out var e)
                     && EntityManager.HasComponent<SpawnableBuildingData>(e) && EntityManager.GetComponentData<SpawnableBuildingData>(e).m_ZonePrefab == zone)
                 { ready++; homes += EntityManager.GetComponentData<BuildingPropertyData>(e).m_ResidentialProperties; }
             Mod.Log.Info($"Kalye: {mode}, zone number {z.m_ZoneType.m_Index}, flags {z.m_ZoneFlags}, locked {EntityManager.HasEnabledComponent<Locked>(zone)}; {ready} buildings can grow, {homes} homes in all of them.{(retired > 0 ? $" {retired} are no longer built." : "")}");
+            if (mode == GameMode.Game && purpose == Purpose.LoadGame) Refit();
+        }
+
+        /// <summary>A save keeps the aircons and pots of the day a building went up. Ask the game to go over them again, or they hang where an older version of the mod had them.</summary>
+        private void Refit()
+        {
+            int n = 0;
+            using (var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Game.Buildings.Building>(), ComponentType.ReadOnly<PrefabRef>(), ComponentType.ReadOnly<Game.Objects.SubObject>(), ComponentType.Exclude<Game.Common.Deleted>(), ComponentType.Exclude<Game.Tools.Temp>()))
+            using (var buildings = query.ToEntityArray(Allocator.Temp))
+                foreach (var b in buildings)
+                {
+                    if (!Kinds.ContainsKey(EntityManager.GetComponentData<PrefabRef>(b).m_Prefab)) continue;
+                    EntityManager.AddComponentData(EntityManager.CreateEntity(ComponentType.ReadOnly<Game.Common.Event>()), new Game.Objects.SubObjectsUpdated(b)); n++;
+                }
+            Mod.Log.Info($"Kalye: asked the game to go over the fittings of {n} buildings.");
         }
 
         /// <summary>Driveways without parking and the hotel without its yard: the game may know them, but not choose them. NeighbourSystem rebuilds the ones that stand.</summary>
@@ -88,7 +108,7 @@ namespace Kalye
         {
             int n = 0;
             foreach (var k in Kinds)
-                if (k.Value.Part && EntityManager.HasComponent<BuildingSpawnGroupData>(k.Key)) { EntityManager.SetSharedComponent(k.Key, new BuildingSpawnGroupData(Game.Zones.ZoneType.None)); n++; }
+                if ((k.Value.Part || k.Value.Ads) && EntityManager.HasComponent<BuildingSpawnGroupData>(k.Key)) { EntityManager.SetSharedComponent(k.Key, new BuildingSpawnGroupData(Game.Zones.ZoneType.None)); if (k.Value.Part) n++; }
             return n;
         }
 
@@ -159,30 +179,32 @@ namespace Kalye
             MakeDecals(meshes);
             var list = JArray.Parse(Read("buildings.json"));
             int before = _made.Count; int index = -1; var missing = new List<string>();
-            var fittings = new Fittings(_prefabs, all);
+            var fittings = new Fittings(_prefabs, all); fittings.MakeBoards(JArray.Parse(Read("boards.json")), meshes);
             // Antennas and dishes turn up a little later than the rest while the game starts.
             // Decal packs come last: wait until they are in and nothing more is coming. A city that loads first simply goes without.
             _calm = all.Count == _last ? _calm + 1 : 0; _last = all.Count; bool settled = !Decals || fittings.HasDecals && _calm >= 5;   // they come in bursts
             if (!now && !(fittings.Complete && settled) && _waits++ < MostWaits) return false;
             var yards = JObject.Parse(Read("yards.json")); var marks = new Dictionary<string, int>(StringComparer.Ordinal);
             var backs = new Dictionary<string, JArray>(StringComparer.Ordinal);
-            foreach (JObject b in list) if (b["mounts"] != null) backs[(string)b["mesh"]] = (JArray)b["mounts"];
+            foreach (JObject b in list) { if (b["mounts"] != null) backs[(string)b["mesh"]] = (JArray)b["mounts"]; if (b["admounts"] != null) backs[(string)b["mesh"] + "_ad"] = (JArray)b["admounts"]; }
+            var same = new Dictionary<string, (int mark, int index)>(StringComparer.Ordinal);
             foreach (JObject b in list)
             {
                 index++;
                 // A "part" is only a front half: it grows with its own back or not at all. It is still made, because cities from before 0.4.2 have some; see Retire.
                 string mesh = (string)b["mesh"], id = (string)b["id"], yard = (string)b["yard"];
                 int width = (int)b["w"], depth = (int)b["d"], own = mesh[mesh.LastIndexOf('_') + 3] - '0', rear = depth - own;
-                string lot = width + "x" + depth; marks.TryGetValue(lot, out int mark); marks[lot] = mark + 1;   // only buildings on equal lots can turn into one another
+                string lot = width + "x" + depth; int mark, seed = index;   // only buildings on equal lots can turn into one another
+                bool ads = b["plain"] != null; if (ads) (mark, seed) = same[(string)b["plain"]]; else { marks.TryGetValue(lot, out mark); marks[lot] = mark + 1; same[id] = (mark, index); }   // one with a billboard levels up as the plain one does
                 if (_made.Contains(id)) continue;
                 if (!meshes.TryGetValue(mesh, out var render)) { missing.Add(mesh); continue; }
                 RenderPrefab behind = null; if (yard != null && !meshes.TryGetValue(yard, out behind)) { missing.Add(yard); continue; }
                 // The street is at +z: the building moves forward on its deeper lot, the yard fills the rest.
                 float aside = (float?)b["dx"] ?? 0f;
-                var mounts = Shift(backs[mesh], -4f * rear, aside); if (behind != null) mounts.Merge(Shift((JArray)yards[yard]["mounts"], 4f * own));
+                var mounts = Shift(backs[ads ? mesh + "_ad" : mesh], -4f * rear, aside); if (behind != null) mounts.Merge(Shift((JArray)yards[yard]["mounts"], 4f * own));
                 string slab = (string)b["slab"]; RenderPrefab way = null; float beside = (float?)b["slabx"] ?? 0f;
                 if (slab != null) { if (!meshes.TryGetValue(slab, out way)) { missing.Add(slab); continue; } mounts.Merge(Shift((JArray)yards[slab]["mounts"], -4f * rear, beside)); }
-                var props = fittings.Props(mounts, (int)b["floors"], width, index); var lights = fittings.Lights(mounts);
+                var props = fittings.Props(mounts, (int)b["floors"], width, seed); var lights = fittings.Lights(mounts);
                 var shapes = new List<ObjectMeshInfo> { new ObjectMeshInfo { m_Mesh = render, m_Position = new float3(-aside, 0f, 4f * rear), m_Rotation = quaternion.identity } };
                 if (behind != null) shapes.Add(new ObjectMeshInfo { m_Mesh = behind, m_Position = new float3(0f, 0f, -4f * own), m_Rotation = quaternion.identity });
                 if (way != null) shapes.Add(new ObjectMeshInfo { m_Mesh = way, m_Position = new float3(-beside, 0f, 4f * rear), m_Rotation = quaternion.identity });
@@ -280,10 +302,11 @@ namespace Kalye
                     string id = NameOf((string)b["id"], level);
                     string side = (string)b["corner"];
                     // Told apart in lists such as Find It; every level looks the same.
-                    t[$"Assets.NAME[{id}]"] = (string)b["name"] + (side == "" ? "" : $", {side} corner") + (b["back"] == null ? "" : ", " + (string)b["back"]) + (level == 1 ? "" : $" (level {level})");
+                    t[$"Assets.NAME[{id}]"] = (string)b["name"] + (side == "" ? "" : $", {side} corner") + (b["back"] == null ? "" : ", " + (string)b["back"]) + (b["plain"] == null ? "" : ", with billboard") + (level == 1 ? "" : $" (level {level})");
                     t[$"Assets.DESCRIPTION[{id}]"] = (string)b["corner"] == "" ? "A Kalye row building: a shop below and homes above" + (b["back"] == null ? "." : $", {b["back"]}.") : $"A Kalye street corner with shops on two streets, for the {b["corner"]} end of a block as seen from the street.";
                 }
             foreach (JObject d in JArray.Parse(Read("decals.json"))) { t[$"Assets.NAME[Kalye {d["mesh"]}]"] = (string)d["name"]; t[$"Assets.DESCRIPTION[Kalye {d["mesh"]}]"] = "Sprayed on, no background. For walls, roads and the ground."; }
+            foreach (JObject d in JArray.Parse(Read("boards.json"))) { t[$"Assets.NAME[Kalye {d["mesh"]}]"] = (string)d["name"]; t[$"Assets.DESCRIPTION[Kalye {d["mesh"]}]"] = (bool?)d["wall"] == true ? "One of the game's billboards with an advertiser from Kalye. Snaps to walls and facades." : "One of the game's billboards with an advertiser from Kalye. Stands on the ground, and snaps to roofs."; }
             Texts.Add(t);
         }
 

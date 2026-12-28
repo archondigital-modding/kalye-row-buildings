@@ -2,7 +2,7 @@
 
 Every building stands on its own lot, and again on deeper ones with a backyard behind it. The game mostly picks the deepest lot that fits a zone,
 so lots of four cells, the most common, come with two different backs each."""
-import json, os, random
+import json, math, os, random
 import build_kit as K
 ROOT = os.path.dirname(K.HERE); M = json.load(open(f"{ROOT}/docs/mounts.json"))
 # name: (name in the game, club). Saves know the buildings by the first name: do not change it.
@@ -87,7 +87,16 @@ def covers(file, q):
     return False
 
 
-def places(file): return [[q["kind"], q["x"], q["y"], q["z"], q["turn"]] + ([q["w"], q["h"]] if "w" in q else []) for q in M[file] if not covers(file, q)]
+def in_frame(q, b):
+    """Would this stand in the way of the billboard b?"""
+    if b["kind"].startswith("billboard_wall"): return abs(q["x"] - b["x"]) < 6.8 and abs(q["z"] - b["z"]) < 4.3 and -2.8 < q["y"] - b["y"] < 2.2   # aircons, plants and lights behind a board on the front
+    hw, front, back = {"large": (4.7, 2.0, 2.9), "huge": (6.7, 1.85, 3.5), "tall": (7.6, 5.0, 3.5)}[b["kind"].split("_")[1]]; t = math.radians(b["turn"]); dx, dy = q["x"] - b["x"], q["y"] - b["y"]; u, v = dx * math.cos(t) + dy * math.sin(t), -dx * math.sin(t) + dy * math.cos(t); more = {"hvac": 1.3, "solar": 1.9, "water_tank": .9}.get(q["kind"], .3)
+    return q["z"] > b["z"] - 1.5 and abs(u) < hw + more and -front - .3 < v < back + more
+
+
+def places(file, ads=False):
+    boards = [q for q in M[file] if q["kind"].startswith("billboard_")]; rest = [q for q in M[file] if q not in boards and not (ads and any(in_frame(q, b) for b in boards))]
+    return [[q["kind"], q["x"], q["y"], q["z"], q["turn"]] + ([q["w"], q["h"]] if "w" in q else []) for q in rest + (boards if ads else []) if not covers(file, q)]
 
 
 def parking(w, x, kind):
@@ -124,10 +133,15 @@ def main():
     for mesh, yards in OLD.items():
         for lot, y in yards.items():
             b = {k: v for k, v in first[mesh].items() if k != "mounts"}; deep = int(lot.split("x")[1][0]); more.append(dict(b, id=f"{mesh.split('_')[0]}_{lot}", d=deep, homes=HOMES(b["w"], deep), yard=y, back=BACK[K.Y[y.split("_")[0]]["kind"]], part=True))
+    # The same buildings with their billboards up. They never grow by themselves: BillboardSystem swaps them in where the place is right.
+    seen = set(); twins = []
+    for q in out + more:
+        if q.get("part") or not any(m["kind"].startswith("billboard_") for m in M[q["mesh"]]): continue
+        q2 = {k: v for k, v in q.items() if k != "mounts"}; q2.update(id=q["id"] + "_ad", plain=q["id"]); q["mesh"] in seen or q2.update(admounts=places(q["mesh"], True)); seen.add(q["mesh"]); twins.append(q2)
     line = lambda q: "\n " + json.dumps(q, ensure_ascii=False)
-    open(f"{ROOT}/Mod/Data/buildings.json", "w", encoding="utf-8").write("[" + ",".join(map(line, out + more)) + "\n]\n")
+    open(f"{ROOT}/Mod/Data/buildings.json", "w", encoding="utf-8").write("[" + ",".join(map(line, out + more + twins)) + "\n]\n")
     open(f"{ROOT}/Mod/Data/yards.json", "w", encoding="utf-8").write("{" + ",".join(f'\n "{y}_{q["w"]}x{q["d"]}": ' + json.dumps(dict(kind=q["kind"], mounts=places(f"{y}_{q['w']}x{q['d']}"))) for y, q in [*K.Y.items(), *((g, dict(q, kind="gap")) for g, q in K.G.items())]) + "\n}\n")
-    kinds = [K.Y[q["yard"].split("_")[0]]["kind"] for q in more]; print(len(out), "buildings,", len(more), "with a backyard:", {k: kinds.count(k) for k in BACK}, "| unused yards", sorted({f"{y}_{q['w']}x{q['d']}" for y, q in K.Y.items()} - {q["yard"] for q in more}))
+    kinds = [K.Y[q["yard"].split("_")[0]]["kind"] for q in more]; print(len(twins), "with billboards,", len(out), "buildings,", len(more), "with a backyard:", {k: kinds.count(k) for k in BACK}, "| unused yards", sorted({f"{y}_{q['w']}x{q['d']}" for y, q in K.Y.items()} - {q["yard"] for q in more}))
 
 
 if __name__ == "__main__": main()

@@ -50,7 +50,7 @@ namespace Kalye
             if (_model == null) Mod.Log.Warn($"Kalye: the game has no '{LampModel}' any more, so there are no lights on the street.");
         }
 
-        private static readonly string[] Needed = { "CommercialACMachineRoofRandom01", "CommercialACVentRoofRandom01", "ACMachineRoof01", "SolarPanelMedium02", "AntennaRoofRandom01", "SatelliteDishRoofRandom01", "Tank01", "FireEscapeBottom01", "FireEscapeMiddle01", "FireEscapeTop01", Bay, "TrashContainerEmpty01" };
+        private static readonly string[] Needed = { "CommercialACMachineRoofRandom01", "CommercialACVentRoofRandom01", "ACMachineRoof01", "SolarPanelMedium02", "AntennaRoofRandom01", "SatelliteDishRoofRandom01", "Tank01", "FireEscapeBottom01", "FireEscapeMiddle01", "FireEscapeTop01", Bay, "TrashContainerEmpty01", LargeFrame, HugeFrame, TallFrame, WallFrame, "BillboardWallLarge02", "BillboardWallMedium01" };
         public bool Complete => _model != null && Needed.All(n => Find(n, out _));
 
         public ObjectSubObjectInfo[] Props(JArray mounts, int floors, int width, int seed)
@@ -70,6 +70,7 @@ namespace Kalye
                     case "solar": Put("SolarPanelMedium02", m); break;
                     case "antenna": Put(list.Count % 2 == 0 ? "AntennaRoofRandom01" : "SatelliteDishRoofRandom01", m); break;
                     case "water_tank": Put("Tank01", m); break;
+                    case string board when board.StartsWith("billboard_", StringComparison.Ordinal): Put(Board(board), m); break;
                     case "junk_car": Put("JunkCar0" + (1 + Pick(m, seed, 4)), m); break;
                     case "dumpster": Put("TrashContainerEmpty0" + (1 + Pick(m, seed, 4)), m); break;
                     case "junk_pile": Put("JunkPile0" + (1 + Pick(m, seed, 3)), m); break;
@@ -88,6 +89,41 @@ namespace Kalye
                 }
             return list.ToArray();
         }
+
+        // ── Billboards ──
+        // The game's own, with whatever it advertises, or a copy of one with a picture of ours in front of the advertiser (boards.json).
+        private const string LargeFrame = "BillboardLarge01", HugeFrame = "BillboardHuge02", TallFrame = "BillboardHuge01", WallFrame = "BillboardWallHuge01";
+        private readonly Dictionary<string, string> _boards = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Also to put anywhere by hand: Find It lists them.</summary>
+        public void MakeBoards(JArray list, Dictionary<string, RenderPrefab> meshes)
+        {
+            int made = 0; var any = new Dictionary<string, StaticObjectPrefab>(StringComparer.Ordinal);
+            // First the ones that stand for "any of our brands" on a frame, as the game's own plain frames do for its advertisers.
+            foreach (var b in list.OrderBy(b => (bool?)b["any"] == true ? 0 : 1))
+            {
+                string name = "Kalye " + (string)b["mesh"], kind = (string)b["kind"], size = kind.Substring(0, kind.LastIndexOf('_')); bool stands = (bool?)b["any"] == true;
+                if (_prefabs.TryGetPrefab(new PrefabID(nameof(StaticObjectPrefab), name), out var there)) { _boards[kind] = name; if (stands) any[size] = (StaticObjectPrefab)there; continue; }
+                RenderPrefab picture = null;
+                if (!Find((string)b["frame"], out var frame) || frame.m_Meshes == null || !(stands ? list.Any(o => meshes.ContainsKey((string)o["mesh"])) : meshes.TryGetValue((string)b["mesh"], out picture))) continue;
+                var p = (StaticObjectPrefab)frame.Clone(name);
+                p.Remove<ObsoleteIdentifiers>(); p.Remove<Unlockable>(); p.Remove<UIObject>(); p.Remove<AssetPackItem>();
+                p.Remove<PlaceholderObject>(); p.Remove<SpawnableBrandDummy>(); p.Remove<EditorAssetCategoryOverride>();
+                if (stands) p.AddComponent<PlaceholderObject>();
+                else
+                {
+                    p.m_Meshes = frame.m_Meshes.Append(new ObjectMeshInfo { m_Mesh = picture, m_Position = float3.zero, m_Rotation = quaternion.identity }).ToArray();
+                    if (any.TryGetValue(size, out var group)) { var s = p.AddComponent<SpawnableObject>(); s.m_Placeholders = new ObjectPrefab[] { group }; s.m_Probability = (int)b["chance"]; }
+                }
+                p.Remove<PlaceableObject>(); p.AddComponent<PlaceableObject>().m_ConstructionCost = 0u;
+                if ((bool?)b["wall"] == true) { p.Remove<AttachedObject>(); p.AddComponent<AttachedObject>().m_AttachType = AttachedObjectType.Wall; }   // after the line above, which would put it on the ground
+                if (!_prefabs.AddPrefab(p)) continue;
+                _boards[kind] = name; made++; if (stands) any[size] = p;
+            }
+            if (made > 0) Mod.Log.Info($"Kalye: {made} billboards.");
+        }
+
+        private string Board(string kind) => _boards.TryGetValue(kind, out var ours) ? ours : kind.StartsWith("billboard_huge", StringComparison.Ordinal) ? HugeFrame : kind.StartsWith("billboard_tall", StringComparison.Ordinal) ? TallFrame : kind.StartsWith("billboard_wallhuge", StringComparison.Ordinal) ? WallFrame : LargeFrame;
 
         private static int Pick(JToken m, int seed, int of) => (int)(((uint)seed * 2654435761u ^ (uint)math.round(math.abs((float)m[1]) * 70f + math.abs((float)m[2]) * 130f + (float)m[3] * 50f) * 40503u) % 65521u % (uint)of);
 

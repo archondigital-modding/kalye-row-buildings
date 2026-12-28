@@ -45,8 +45,8 @@ for _n, _f, _p, _front, _side, _k in (("KLYEskina01", 4, "p_white", [("shop_boti
     B(_n + "R", 2, 2, _f, _p, _front, side=_side, corner="r", top="deck", **_k); B(_n + "L", 2, 2, _f, _p, _front[::-1], side=_side, corner="l", top="deck", **_k)
 # Hotels and more spas.
 B("KLYHotel01", 2, 2, 5, "p_blue", [("shop_hotel", "sign_anuto"), ("shop_laba", "sign_laba")], top="deck", blade="blade_hotel", balcony=[3])
-B("KLYHotel02", 3, 2, 5, "p_white", [("shop_hotel", "sign_shoge"), ("shop_hotel", None), ("shop_spa", "sign_happyland")], top="deck", blade="blade_hotel", band="red")
-B("KLYHotel03", 2, 2, 4, "p_yellow", [("shop_hotel", "sign_newyork"), ("shop_adobo", "sign_adobo")], top="penthouse", blade="blade_hotel")
+B("KLYHotel02", 3, 2, 5, "p_white", [("shop_hotel", "sign_shoge"), ("shop_hotel", None), ("shop_spa", "sign_happyland")], top="deck", blade="blade_hotel", band="red", high=("board_malabanan", 3))
+B("KLYHotel03", 2, 2, 4, "p_yellow", [("shop_hotel", "sign_newyork"), ("shop_adobo", "sign_adobo")], top="penthouse", blade="blade_hotel", high=("board_malabanan", 3))
 B("KLYMasahe02", 1, 2, 3, "p_mint", [("shop_spa", "sign_boys")], top="iron", ads=["ad_cash"])
 B("KLYMasahe03", 1, 2, 4, "p_cream", [("shop_spa", "sign_there")], top="deck", balcony=[2], ads=["ad_load"])
 B("KLYMasahe04", 1, 2, 3, "p_pink", [("shop_spa", "sign_happyland")], top="penthouse", ads=["ad_load"])
@@ -93,6 +93,21 @@ def organic(name, p):
 for _b, _t in (("KLYHardware0", ("generic", "balikan", "ordinary", "average", "sameday", "malayo", "doon")), ("KLYBodega0", ("typical", "gising", "pasado", "pwede", "manok", "computer", "unity"))):
     for _i, _k in enumerate(_t, 1): P[f"{_b}{_i}"] = dict(P[_b + "1"], board="board_" + _k)
 
+# Billboards on the lower roofs, on the game's own frames: (size, art, x, y from the front, up, turn). "ad" = whatever advertiser the game picks, the rest is in build_boards.py.
+# They come on a twin of the building (see build_data.py), which the mod puts up only at crossings and along wide roads. Nothing above four floors: nobody would see it from the street.
+# "any" = one of our brands, drawn anew for every building. (size, art, x, y of its feet, height, turn), y and height from the edge of the roof; for "wallhuge" they are where it hangs on the front.
+def _roofs():
+    one = lambda art, up=0.: [("large", art, 0, 1.15, up, 0)]; big = lambda art: [("huge", art, 0, 2.0, .7, 0)]; wall = lambda art, x, y, z: [("wallhuge", art, x, y, z, 0)]
+    q = dict(KLYManok01=one("any"), KLYMart01=one("ad"), KLYTunog02=one("any"), KLYHardware02=one("truth", .95), KLYHardware05=one("ad", .95), KLYHardware07=one("any", .95), KLYBodega03=big("any"), KLYBodega04=big("bridge"), KLYBodega06=big("ad"),
+             KLYDisko01=[("tall", "any", -5.2, 5.15, .5, 0), ("large", "any", 7.3, 2.4, .65, 0)], KLYKTV02=[("large", "ad", -1.6, .7, 0, 0)],
+             KLYUkay01=wall("any", 0, -8.8, 9.4), KLYPaupahan01=wall("ad", .6, -8.35, 10.0), KLYModerno01=wall("any", -4.6, -8.63, 10.0), KLYModerno03=wall("bridge", 4.6, -7.04, 10.0), KLYTunog03=wall("ad", 0, -8.03, 9.4))
+    for n, (r, l, up) in dict(KLYEskina01=("any", "ad", .9), KLYEskina02=("ratsilog", "any", 0), KLYEskina03=("any", "ad", 1.7)).items(): P[n + "R"]["cornerad"], P[n + "L"]["cornerad"] = (r, up), (l, up)   # across the corner, facing the crossing, up over its crown
+    for n, v in q.items(): P[n]["roofads"] = v
+
+
+_roofs()
+for _n in ("KLYModerno02", "KLYLuma06"): P[_n]["beams"] = .5   # concrete beams on the roof
+
 # Roofs: one sheet for the whole roof, and what it was patched with later. Dealt out in turn, so that neighbours differ.
 ROOFS = [("iron_rust", ("iron_grey", "iron_brown")), ("iron_new", ("iron_grey",)), ("iron_red", ("iron_rust", "iron_grey")), ("iron_blue", ("iron_blue", "iron_grey")), ("iron_brown", ("iron_rust", "iron_tar")), ("iron_green", ("iron_rust", "iron_new")),
          ("iron_grey", ("iron_new", "iron_rust")), ("iron_maroon", ("iron_red", "iron_maroon")), ("iron_tar", ("iron_brown", "iron_grey")), ("iron_cream", ("iron_rust", "iron_cream"))]
@@ -135,6 +150,17 @@ class Side:
         self.panel(m, x0, x1, z0, z1, front, depth); a = self.at
         m.quad(a(x0, z0), a(x0, z0, depth), a(x0, z1, depth), a(x0, z1), trim); m.quad(a(x1, z0, depth), a(x1, z0), a(x1, z1), a(x1, z1, depth), trim); m.quad(a(x0, z1, depth), a(x1, z1, depth), a(x1, z1), a(x0, z1), trim)
         if under: m.quad(a(x0, z0), a(x1, z0), a(x1, z0, depth), a(x0, z0, depth), trim)
+
+    def tub(self, m, x0, x1, z0, z1, depth, front, trim, floor, ground, inside=None, t=.1, ends=True):
+        """An open box on the wall: a balcony with a floor to stand on, or a planter with soil in it. floor: how high it is filled, ground: with what. front=None: the caller draws the front."""
+        a = self.at; i, j, d = (x0 + t, x1 - t, depth - t) if ends else (x0, x1, depth - t); inside = inside or trim
+        if front: self.panel(m, x0, x1, z0, z1, front, depth)
+        m.quad(a(x0, z0), a(x1, z0), a(x1, z0, depth), a(x0, z0, depth), trim); m.quad(a(i, floor, d), a(j, floor, d), a(j, floor), a(i, floor), ground)
+        m.quad(a(x0, z1, depth), a(x1, z1, depth), a(x1, z1, d), a(x0, z1, d), trim); m.quad(a(j, floor, d), a(i, floor, d), a(i, z1, d), a(j, z1, d), inside)
+        if ends:
+            m.quad(a(x0, z0), a(x0, z0, depth), a(x0, z1, depth), a(x0, z1), trim); m.quad(a(x1, z0, depth), a(x1, z0), a(x1, z1), a(x1, z1, depth), trim)
+            m.quad(a(x0, z1, d), a(i, z1, d), a(i, z1), a(x0, z1), trim); m.quad(a(j, z1, d), a(x1, z1, d), a(x1, z1), a(j, z1), trim)
+            m.quad(a(i, floor, d), a(i, floor), a(i, z1), a(i, z1, d), inside); m.quad(a(j, floor), a(j, floor, d), a(j, z1, d), a(j, z1), inside)
 
 
 def block(m, x0, x1, y0, y1, z0, z1, uv, top=None, faces="frbl"):
@@ -416,6 +442,12 @@ def eskina(m, s, lod, x0, x1, yf, yb, over, top, r, mount):
         for p, q in (((a, c), (b, c)), ((b, c), (b, d)), ((b, d), (a, d)), ((a, d), (a, c))): sd = Side(p, q); quad(sd.at(0, top), sd.at(sd.len, top), sd.at(sd.len, top + 2.6), sd.at(0, top + 2.6), rect(paint, sd.len, 2.6, r))
         quad((a, c, top + 2.6), (b, c, top + 2.6), (b, d, top + 2.6), (a, d, top + 2.6), rect("concrete", 3, 4, r)); sd = Side((a, c), (b, c)); quad(sd.at(.9, top + .02, .04), sd.at(1.9, top + .02, .04), sd.at(1.9, top + 2.1, .04), sd.at(.9, top + 2.1, .04), rect("door3"))
     put("antenna", X0 + 2.7, yb - 2, top + 2.6); put("water_tank", X1 - 2.2, yb - 2.4, top); put("hvac", (X0 + X1) / 2, yb - 5.5, top); put("solar", (X0 + X1) / 2 - 1, yf + 3.6, top)
+    if "cornerad" in s:
+        art, up = s["cornerad"]; x, y, e = X1 - 3.9, yf + 3.9, .7071; put(f"billboard_large_{art}", x, y, top + up, 45)
+        at = lambda u, v: (x + (u - v) * e, y + (u + v) * e)   # along the board, and back from it
+        if up and lod < 2:   # beams under its feet
+            for u in (-3.75, 0, 3.75):
+                q = [at(u - .2, -.45), at(u + .2, -.45), at(u + .2, 2.9), at(u - .2, 2.9)]; [quad((*q[i], top), (*q[(i + 1) % 4], top), (*q[(i + 1) % 4], top + up), (*q[i], top + up), rect("concrete", 3, .8, r)) for i in range(4)]; quad(*((*c, top + up) for c in q), rect("concrete", 3, .4, r))
 
 
 def luma(m, s, lod, fr, full, top, r, mount):
@@ -480,6 +512,8 @@ def luma(m, s, lod, fr, full, top, r, mount):
         if lod == 0: [fr.box(m, c + e - .07, c + e + .07, z - .5, z - .16, o + .22, white, white, True) for e in (-w * .36, w * .36)]
     def pots(u, v, z, o, h=.62):   # somebody's plants along the edge: the game's own, sunk so far that the leaves look over it
         t = random.Random(f"{s['seed']}{u:.1f}{z:.1f}"); n = max(1, round((v - u) / 1.15)); [mount("pot", *fr.at(u + (v - u) * (k + .5) / n + t.uniform(-.2, .2), 0, o - .06)[:2], z - t.uniform(.42, .56), t.randrange(360)) for k in range(n) if t.random() < .72]
+    def planted(u, v, z, o):   # growing out of the soil: the game's own potted plants, pot and all under ground
+        t = random.Random(f"{s['seed']}g{u:.1f}{z:.1f}"); n = max(2, round((v - u) / .52)); [mount("pot", *fr.at(u + (v - u) * (k + .5) / n + t.uniform(-.12, .12), 0, o + t.uniform(-.07, .07))[:2], z - t.uniform(.46, .58), t.randrange(360)) for k in range(n) if t.random() < .82]
     def railing(u, v, z, o, h=.3, mat="steel"):   # a pipe rail
         if lod: return
         for a, b in ((z + h - .05, z + h), (z + h * .5 - .03, z + h * .5)): fr.box(m, u, v, a, b, o, rect(mat), rect(mat), True) if False else both_sides(m, fr.at(u, a, o), fr.at(v, a, o), fr.at(v, b, o), fr.at(u, b, o), rect(mat), .04)
@@ -563,15 +597,16 @@ def luma(m, s, lod, fr, full, top, r, mount):
         for z in range(1, fl + 1):
             o = .55 + .16 * z; zz = f0(z) - .2; h = 1.15 if z < fl else 1.0; n = max(1, round(full / 4.2)) if lod == 0 else 1; cm = "concrete"; e = min(.0, .25 - .05 * z)
             if near:
-                [fr.panel(m, full * k / n, full * (k + 1) / n, zz, zz + h, rect(cm, full / n, h, r), o) for k in range(n)]; a = fr.at; m.quad(a(0, zz), a(full, zz), a(full, zz, o), a(0, zz, o), rect("dark")); m.quad(a(0, zz + h, o), a(full, zz + h, o), a(full, zz + h), a(0, zz + h), rect(cm, 4, .8, r)); m.quad(a(0, zz), a(0, zz, o), a(0, zz + h, o), a(0, zz + h), rect(cm, .8, 1, r)); m.quad(a(full, zz, o), a(full, zz), a(full, zz + h), a(full, zz + h, o), rect(cm, .8, 1, r)); lod == 0 and fr.panel(m, 0, full, zz + .5, zz + .56, rect("dark"), o + .035)
+                [fr.panel(m, full * k / n, full * (k + 1) / n, zz, zz + h, rect(cm, full / n, h, r), o) for k in range(n)]; a = fr.at; [rect(cm, 4, .8, r), rect(cm, .8, 1, r), rect(cm, .8, 1, r)]; t2 = random.Random(f"{s['seed']}walk{z}"); fr.tub(m, 0, full, zz, zz + h, o, None, rect(cm, 3, .3, t2), f0(z) + .02, rect(cm, 4, 1, t2), rect(cm, 4, .9, t2), .13); lod == 0 and fr.panel(m, 0, full, zz + .5, zz + .56, rect("dark"), o + .035)
             else: fr.panel(m, 0, full, zz, zz + h, rect(cm, 4, h, r), o)
             if z == fl: continue
             n = round(full / 2.7); w = full / n
             for k in range(n):
                 roll = r.random(); fr.panel(m, w * k + .08, w * (k + 1) - .08, f0(z) + .95, f0(z) + 2.45, rect("wslide" if roll < .5 else "wsteel" if roll < .8 else "cage"), .04)
-                if lod == 0 and r.random() < .22: c = w * (k + .5); fr.box(m, c - .55, c + .55, zz + .28, zz + .85, o + .05, rect("breeze"), rect("trim")); r.random() < .5 and mount("aircon", *fr.at(c, 0, o - .3)[:2], zz + h)
+                if lod == 0 and r.random() < .22: c = w * (k + .5); fr.box(m, c - .55, c + .55, zz + .28, zz + .85, o + .05, rect("breeze"), rect("trim")); r.random() < .5 and mount("aircon", *fr.at(c, 0, o - .77)[:2], f0(z) + .02)
                 t = random.Random(f"{s['seed']}t{z}{k}").random(); u, v = w * k + .1, w * (k + 1) - .1
-                if t < .34: pots(u + .1, v - .1, zz + h - .03, o - .16)
+                if near and k % 2 == 0: fr.panel(m, w * k + .2, w * k + 1.1, f0(z) + .02, f0(z) + 2.1, rect("door4"), .06)   # the way out
+                if t < .34: [mount("pot", *fr.at(u + .3 + (v - u - .6) * (q + .5) / 3, 0, o - .4)[:2], f0(z) + .02, 70 * q) for q in range(3)]
                 elif t < .56: wet(u, v, f0(z) + 2.35, o - .25, f"t{z}{k}")
                 if near and k and k % 2 == 0: a = fr.at; both_sides(m, a(w * k, f0(z), 0), a(w * k, f0(z), o - .06), a(w * k, f0(z) + 2.72, o - .06), a(w * k, f0(z) + 2.72, 0), rect("concrete", o, 2.7, r), .14)   # the wall between two flats
                 if lod == 0 and t > .86: a = fr.at; q = rect(["iron_green", "iron_blue", "iron_rust"][k % 3] if "iron_blue" in A else "iron_green", w, .9, r); m.quad(a(u, f0(z) + 2.3, o + .5), a(v, f0(z) + 2.3, o + .5), a(v, f0(z) + 2.75, o - .1), a(u, f0(z) + 2.75, o - .1), q); m.quad(a(v, f0(z) + 2.27, o + .5), a(u, f0(z) + 2.27, o + .5), a(u, f0(z) + 2.72, o - .1), a(v, f0(z) + 2.72, o - .1), rect("dark"))
@@ -584,12 +619,14 @@ def luma(m, s, lod, fr, full, top, r, mount):
                 n = max(1, round((b - a) / 3.6)); w = (b - a) / n; fr.panel(m, a + .05, b - .05, f0(z) + 1.05, f0(z) + 2.3, rect("dark"), .02)
                 for k in range(n):
                     u, v = a + w * k + .3, a + w * (k + 1) - .3
-                    if near: fr.box(m, u, v, f0(z) + .15, f0(z) + 1.0, .7, rect("p_white", v - u, .85, r), rect("plaster"), True)
+                    t = random.Random(f"{s['seed']}p{z}{k}{a:.0f}").random(); bare = t < .22   # no soil in this one: the aircon stands in it
+                    if near:   # a trough with a rim, soil a hand below it, and a drain hole or two
+                        fr.tub(m, u, v, f0(z) + .15, f0(z) + 1.0, .7, rect("p_white", v - u, .85, r), rect("plaster"), f0(z) + (.55 if bare else .86), rect("concrete" if bare else "soil", v - u, .55, random.Random(f"{s['seed']}soil{z}{k}{a:.0f}")), rect("aged", v - u, .3, random.Random(f"{s['seed']}rim{z}{k}{a:.0f}")), .09)
+                        if lod == 0: [fr.panel(m, c - .03, c + .03, f0(z) + .24, f0(z) + .3, rect("dark"), .705) for c in (u + .4, v - .4)]
                     else: fr.panel(m, u, v, f0(z) + .15, f0(z) + 1.0, rect("p_white", v - u, .85, r), .5)
                     fr.panel(m, u + .1, v - .1, f0(z) + 1.1, f0(z) + 2.25, rect("wslide" if r.random() < .6 else "cage"), .04)
-                    t = random.Random(f"{s['seed']}p{z}{k}{a:.0f}").random()
-                    if t < .22: mount("aircon", *fr.at((u + v) / 2, 0, .35)[:2], f0(z) + 1.0)
-                    elif t < .82: pots(u + .1, v - .1, f0(z) + .98, .5, .6)
+                    if bare: mount("aircon", *fr.at((u + v) / 2, 0, .03)[:2], f0(z) + .67)
+                    elif t < .9: planted(u + .1, v - .1, f0(z) + .86, .33)
                     else: wet(u, v, f0(z) + 2.35, .75, f"p{z}{k}")
                 if near: [fr.box(m, max(a, a + w * k - .22), min(b, a + w * k + .22), f0(z) - .1, f0(z) + 2.4, .3, rect("jade"), rect("jade")) for k in range(n + 1)]; fr.box(m, a, b, f0(z) + 2.45, f0(z) + 2.6, .85, rect("concrete", 4, .2, r), rect("concrete", 4, .8, r), True)
         fr.panel(m, T0, T1, GROUND, top + .9, rect("jade"), .2); [fr.panel(m, T0 + .3, T1 - .3, f0(z) + .5, f0(z) + 2.5, rect("breeze" if z % 2 else "hsteel2"), .22) for z in range(1, fl)]
@@ -602,9 +639,9 @@ def luma(m, s, lod, fr, full, top, r, mount):
             for k in range(n):
                 u, v = Y + w * k, Y + w * (k + 1); fr.panel(m, u, v, f0(z) + .1, f0(z) + 2.8, rect("dark"), .02); fr.panel(m, u + .5, v - .5, f0(z) + .15, f0(z) + 2.35, rect("wslide"), .04)
                 t = random.Random(f"{s['seed']}f{z}{k}").random()
-                if near: fr.box(m, u, v, f0(z) + .1, f0(z) + .72, q - .1, rect("concrete", w, .6, r), rect("steel")); fr.panel(m, u + .32, u + 1.12, f0(z) + .15, f0(z) + 2.25, rect("door4" if t < .5 else "door1"), .05)
+                if near: fr.tub(m, u, v, f0(z) + .1, f0(z) + .72, q - .1, rect("concrete", w, .6, r), rect("steel"), f0(z) + .15, rect("concrete", w, .6, random.Random(f"{s['seed']}grid{z}{k}")), rect("concrete", w, .5, random.Random(f"{s['seed']}grid{z}{k}")), .09); fr.panel(m, u + .32, u + 1.12, f0(z) + .15, f0(z) + 2.25, rect("door4" if t < .5 else "door1"), .05)
                 railing(u + .28, v - .28, f0(z) + .72, q - .14, .34)
-                if t < .4: pots(u + .4, v - .4, f0(z) + .7, q - .3)
+                if t < .4: [mount("pot", *fr.at(u + .45 + (v - u - .9) * p, 0, q - .4)[:2], f0(z) + .15, 80 * i) for i, p in enumerate((.35, .75, 1.0))]
                 elif t < .75: wet(u + .3, v - .3, f0(z) + 2.35, q - .3, f"f{z}{k}")
                 if lod == 0 and t > .55: mount("aircon", *fr.at(v - .9, 0, .1)[:2], f0(z) + 2.0)
         if near:
@@ -1005,7 +1042,7 @@ def building(name, lod, mounts=None):
     tenants = rnd("tenants"); offices = tenants.sample(["ten_malabanan", "ten_tatay", "ten_notaryo", "ten_japan", "ten_caregiver", "ten_nursing"], tenants.choice([0, 1, 1, 2, 3] if full > 9 else [0, 0, 1, 1]))   # who rents upstairs
     doors = {}
     if lod < 2 and not s.get("club") and not s.get("glass"):
-        cells = [(z, q) for z in range(1, s["floors"]) for q in range(nb) if z not in s.get("balcony", ()) and not ("neon" in s and z == 1)]; tenants.shuffle(cells); doors = dict(zip(cells, offices))
+        cells = [(z, q) for z in range(1, s["floors"]) for q in range(nb) if z not in s.get("balcony", ()) and not ("neon" in s and z == 1)]; tenants.shuffle(cells); doors = {c: o for c, o in zip(cells, offices) if not ("high" in s and o.replace("ten_", "board_") == s["high"][0])}   # with the long board up, the small plate goes
     for z in range(1, s["floors"] if "luma" not in s else 0):
         z0, z1 = GROUND + FLOOR * (z - 1), GROUND + FLOOR * z; bal = z in s.get("balcony", ())
         for q in range(nb if lod < 2 else 1):
@@ -1020,12 +1057,16 @@ def building(name, lod, mounts=None):
             if bal and lod < 2 and roll < .8:
                 fr.panel(m, e + .35, e + 1.45, z0 + .05, z0 + 2.2, rect("door4"), .04)
                 if bw > 3.4: fr.panel(m, e + 1.75, e + 1.75 + min(ww, bw - 2.0), z0 + 1.0, z0 + 1.0 + wh * min(1, (bw - 2.0) / ww), rect(wn), .04)
-                fr.box(m, e + .1, e + bw - .1, z0 - .08, z0 + .92, .85, rect(r.choice([paint, "p_white", "wgrill"]), bw - .2, 1, r), rect("trim"), True)
-                if lod == 0 and r.random() < .5: ([mount("pot", *fr.at(e + .6 + 1.05 * k, 0, .5)[:2], z0 + .42, 90 * k + 40) for k in range(2)] if r.random() < .4 else washing(m, lambda u, v, k=fr: k.at(u, v, .7), e + .15, e + bw - .15, z0 + 2.2, rnd(f"front{z}{q}"), True))
+                kind_ = r.choice([paint, "p_white", "wgrill"]); face = rect(kind_, bw - .2, 1, r); u, v, t2 = e + .1, e + bw - .1, rnd(f"balcony{z}{q}"); tiles = t2.choice(["concrete", "concrete", "t_maroon", "t_green"]); ground = rect(tiles, bw - .4, .75, t2)
+                if kind_ == "wgrill":   # a slab and a steel railing
+                    fr.box(m, u, v, z0 - .1, z0 + .04, .85, rect("trim"), rect("trim"), True); fr.panel(m, u + .06, v - .06, z0 + .041, z0 + .042, ground, .8, -.8)
+                    grille(m, lambda x, h, k=fr: k.at(x, h, .8), u + .03, v - .03, z0 + .04, z0 + .95, lod); [grille(m, lambda x, h, e=e2, k=fr: k.at(e, h, x), 0, .7, z0 + .04, z0 + .95, lod, collars=False) for e2 in (u + .03, v - .03)]
+                else: fr.tub(m, u, v, z0 - .1, z0 + .92, .85, face, rect("trim"), z0 + .04, ground, rect(kind_, bw - .4, .85, t2))
+                if lod == 0 and r.random() < .5: ([mount("pot", *fr.at(e + .6 + 1.05 * k, 0, .55)[:2], z0 + .04, 90 * k + 40) for k in range(2)] if r.random() < .4 else washing(m, lambda u, v, k=fr: k.at(u, v, .7), e + .15, e + bw - .15, z0 + 2.2, rnd(f"front{z}{q}"), True))
             else:
                 fr.panel(m, c, c + ww, z0 + 1.0, z0 + 1.0 + wh, rect(wn), .05)
                 if (z, q) in doors: mid = c + ww / 2; fr.panel(m, mid - .8, mid + .8, z0 + 1.42, z0 + 1.95, rect(doors[z, q]), .1)
-                if lod == 0 and roll < .3: fr.box(m, c - .15, c + ww + .15, z0 + 1.05 + wh, z0 + 1.2 + wh, .55, rect("trim"), rect("trim"), True)
+                if lod == 0 and roll < .3 and not ("high" in s and z == s["high"][1] - 1): fr.box(m, c - .15, c + ww + .15, z0 + 1.05 + wh, z0 + 1.2 + wh, .55, rect("trim"), rect("trim"), True)
                 elif lod == 0 and roll < .6 and z > (2 if any(x.startswith("ad_wide") for x in s.get("ads", ())) else 1): mount("aircon", *fr.at(c + ww / 2, 0, .1)[:2], z0 + .35)
         fr = plain
         if lod < 2 and style == "ledge" and b1 == b0: fr.box(m, 0, full, z0 - .1, z0 + .12, .16, rect("trim"), rect("trim"), True)
@@ -1052,6 +1093,10 @@ def building(name, lod, mounts=None):
     if "board" in s:   # an agency or a school upstairs, one long board under its windows
         w = min(6.4, full * .42); h = w * A[s["board"]]["h"] / A[s["board"]]["w"]; e = .5 if s["seed"] % 2 else full - w - .5; z = GROUND + FLOOR - .42; o = .3 + (out if b1 > b0 else 0)
         fr.box(m, e, e + w, z, z + h, o, rect(s["board"]), rect("steel"), True) if lod < 2 else fr.panel(m, e, e + w, z, z + h, rect(s["board"]), .12)
+    if "high" in s:   # a firm with the money for a long board between two upper floors, on the flat part of the front
+        sign, z = s["high"]; w = 5.6; h = w * A[sign]["h"] / A[sign]["w"]; z = GROUND + FLOOR * (z - 1) - .2; spans = [(0, bw * b0), (bw * b1, full)] if b1 > b0 else [(0, full)]; a, b = max(spans, key=lambda q: q[1] - q[0]); e = a + .7 if b - a > w + 1.4 else (a + b - w) / 2
+        fr.box(m, e, e + w, z, z + h, .2, rect(sign), rect("steel"), True) if lod < 2 else fr.panel(m, e, e + w, z, z + h, rect(sign), .12)
+        if mounts is not None: mounts[:] = [q for q in mounts if q["kind"].startswith("light") or not (q["y"] < yf + .6 and x0 + e - .6 < q["x"] < x0 + e + w + .6 and z - 1.0 < q["z"] < z + h + .2)]   # nothing in front of it
     # ── top ──
     r = rnd("top"); kind = s["top"]
     if kind in ("deck", "penthouse"):
@@ -1101,6 +1146,10 @@ def building(name, lod, mounts=None):
             if lod < 2: block(m, mid - .5, mid + .5, yf + 4, yb - 4, top + rise - .25, top + rise + .35, rect("steel"), rect("iron_grey", 1, 3, r))   # ridge vent
             mount("solar", x0 + full * .27, 0, top + .9); mount("antenna", mid, yf + .4, top + ph)
             big = next((a for a in s.get("ads", ()) if a.startswith("ad_wide")), None)
+    if "beams" in s:
+        for bx in (-3.75, 0, 3.75): block(m, bx - .2, bx + .2, yf + .65, yf + 4.1, top, top + s["beams"], rect("concrete", 3, .5, r), rect("concrete", 3, .4, r)) if lod < 2 else None
+    if mounts is not None:
+        for size, art, bx, by, up, turn in s.get("roofads", ()): mounts.append(dict(kind=f"billboard_{size}_{art}", x=round(bx, 2), y=round(by if size == "wallhuge" else yf + by, 2), z=round(up if size == "wallhuge" else top + up, 2), turn=turn))
     if lod == 0:   # the tangle of cables along the front, close view only
         for q in range(3):
             z = GROUND + .95 + .16 * q; a, b, c = (x0, yf - .3, z), (0, yf - .34, z - .25 - .1 * q), (x1, yf - .3, z + .05)

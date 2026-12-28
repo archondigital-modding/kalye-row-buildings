@@ -1,0 +1,722 @@
+[
+ {
+  "mesh": "KLYBoardTruth",
+  "kind": "billboard_large_truth",
+  "chance": 100,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Malabanan, The truth goes in (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardTruthHuge",
+  "kind": "billboard_huge_truth",
+  "chance": 100,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Malabanan, The truth goes in (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardTruthTall",
+  "kind": "billboard_tall_truth",
+  "chance": 100,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Malabanan, The truth goes in (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardTruthWall",
+  "kind": "billboard_wall_truth",
+  "chance": 100,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Malabanan, The truth goes in (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardTruthWallhuge",
+  "kind": "billboard_wallhuge_truth",
+  "chance": 100,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Malabanan, The truth goes in (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardTruthWallsmall",
+  "kind": "billboard_wallsmall_truth",
+  "chance": 100,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Malabanan, The truth goes in (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBridge",
+  "kind": "billboard_large_bridge",
+  "chance": 100,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Malabanan, The bridge (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardBridgeHuge",
+  "kind": "billboard_huge_bridge",
+  "chance": 100,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Malabanan, The bridge (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardBridgeTall",
+  "kind": "billboard_tall_bridge",
+  "chance": 100,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Malabanan, The bridge (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardBridgeWall",
+  "kind": "billboard_wall_bridge",
+  "chance": 100,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Malabanan, The bridge (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBridgeWallhuge",
+  "kind": "billboard_wallhuge_bridge",
+  "chance": 100,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Malabanan, The bridge (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBridgeWallsmall",
+  "kind": "billboard_wallsmall_bridge",
+  "chance": 100,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Malabanan, The bridge (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardRatsilog",
+  "kind": "billboard_large_ratsilog",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Ratsilog (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardRatsilogHuge",
+  "kind": "billboard_huge_ratsilog",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Ratsilog (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardRatsilogTall",
+  "kind": "billboard_tall_ratsilog",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Ratsilog (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardRatsilogWall",
+  "kind": "billboard_wall_ratsilog",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Ratsilog (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardRatsilogWallhuge",
+  "kind": "billboard_wallhuge_ratsilog",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Ratsilog (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardRatsilogWallsmall",
+  "kind": "billboard_wallsmall_ratsilog",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Ratsilog (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardMeowsilog",
+  "kind": "billboard_large_meowsilog",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Meowsilog (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardMeowsilogHuge",
+  "kind": "billboard_huge_meowsilog",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Meowsilog (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardMeowsilogTall",
+  "kind": "billboard_tall_meowsilog",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Meowsilog (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardMeowsilogWall",
+  "kind": "billboard_wall_meowsilog",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Meowsilog (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardMeowsilogWallhuge",
+  "kind": "billboard_wallhuge_meowsilog",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Meowsilog (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardMeowsilogWallsmall",
+  "kind": "billboard_wallsmall_meowsilog",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Meowsilog (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardManok",
+  "kind": "billboard_large_manok",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Bida Manok (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardManokHuge",
+  "kind": "billboard_huge_manok",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Bida Manok (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardManokTall",
+  "kind": "billboard_tall_manok",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Bida Manok (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardManokWall",
+  "kind": "billboard_wall_manok",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Bida Manok (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardManokWallhuge",
+  "kind": "billboard_wallhuge_manok",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Bida Manok (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardManokWallsmall",
+  "kind": "billboard_wallsmall_manok",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Bida Manok (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardMart",
+  "kind": "billboard_large_mart",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: 24 Oras Mart (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardMartHuge",
+  "kind": "billboard_huge_mart",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: 24 Oras Mart (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardMartTall",
+  "kind": "billboard_tall_mart",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: 24 Oras Mart (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardMartWall",
+  "kind": "billboard_wall_mart",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: 24 Oras Mart (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardMartWallhuge",
+  "kind": "billboard_wallhuge_mart",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: 24 Oras Mart (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardMartWallsmall",
+  "kind": "billboard_wallsmall_mart",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: 24 Oras Mart (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardPautang",
+  "kind": "billboard_large_pautang",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Pautangna and Pautangnanaman (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardPautangHuge",
+  "kind": "billboard_huge_pautang",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Pautangna and Pautangnanaman (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardPautangTall",
+  "kind": "billboard_tall_pautang",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Pautangna and Pautangnanaman (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardPautangWall",
+  "kind": "billboard_wall_pautang",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Pautangna and Pautangnanaman (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardPautangWallhuge",
+  "kind": "billboard_wallhuge_pautang",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Pautangna and Pautangnanaman (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardPautangWallsmall",
+  "kind": "billboard_wallsmall_pautang",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Pautangna and Pautangnanaman (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardSisig",
+  "kind": "billboard_large_sisig",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Planet Sisig (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardSisigHuge",
+  "kind": "billboard_huge_sisig",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Planet Sisig (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardSisigTall",
+  "kind": "billboard_tall_sisig",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Planet Sisig (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardSisigWall",
+  "kind": "billboard_wall_sisig",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Planet Sisig (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardSisigWallhuge",
+  "kind": "billboard_wallhuge_sisig",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Planet Sisig (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardSisigWallsmall",
+  "kind": "billboard_wallsmall_sisig",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Planet Sisig (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardLaba",
+  "kind": "billboard_large_laba",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: LabadabaDoo (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardLabaHuge",
+  "kind": "billboard_huge_laba",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: LabadabaDoo (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardLabaTall",
+  "kind": "billboard_tall_laba",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: LabadabaDoo (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardLabaWall",
+  "kind": "billboard_wall_laba",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: LabadabaDoo (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardLabaWallhuge",
+  "kind": "billboard_wallhuge_laba",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: LabadabaDoo (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardLabaWallsmall",
+  "kind": "billboard_wallsmall_laba",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: LabadabaDoo (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardShoge",
+  "kind": "billboard_large_shoge",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Hotel Shoge (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardShogeHuge",
+  "kind": "billboard_huge_shoge",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Hotel Shoge (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardShogeTall",
+  "kind": "billboard_tall_shoge",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Hotel Shoge (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardShogeWall",
+  "kind": "billboard_wall_shoge",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Hotel Shoge (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardShogeWallhuge",
+  "kind": "billboard_wallhuge_shoge",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Hotel Shoge (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardShogeWallsmall",
+  "kind": "billboard_wallsmall_shoge",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Hotel Shoge (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBalikan",
+  "kind": "billboard_large_balikan",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Balikan Travel (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardBalikanHuge",
+  "kind": "billboard_huge_balikan",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Balikan Travel (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardBalikanTall",
+  "kind": "billboard_tall_balikan",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Balikan Travel (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardBalikanWall",
+  "kind": "billboard_wall_balikan",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Balikan Travel (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBalikanWallhuge",
+  "kind": "billboard_wallhuge_balikan",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Balikan Travel (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBalikanWallsmall",
+  "kind": "billboard_wallsmall_balikan",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Balikan Travel (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardPasado",
+  "kind": "billboard_large_pasado",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Basta Pasado Training Center (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardPasadoHuge",
+  "kind": "billboard_huge_pasado",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Basta Pasado Training Center (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardPasadoTall",
+  "kind": "billboard_tall_pasado",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Basta Pasado Training Center (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardPasadoWall",
+  "kind": "billboard_wall_pasado",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Basta Pasado Training Center (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardPasadoWallhuge",
+  "kind": "billboard_wallhuge_pasado",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Basta Pasado Training Center (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardPasadoWallsmall",
+  "kind": "billboard_wallsmall_pasado",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Basta Pasado Training Center (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBoyet",
+  "kind": "billboard_large_boyet",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Boyet's Sound (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardBoyetHuge",
+  "kind": "billboard_huge_boyet",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Boyet's Sound (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardBoyetTall",
+  "kind": "billboard_tall_boyet",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Boyet's Sound (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardBoyetWall",
+  "kind": "billboard_wall_boyet",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Boyet's Sound (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBoyetWallhuge",
+  "kind": "billboard_wallhuge_boyet",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Boyet's Sound (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardBoyetWallsmall",
+  "kind": "billboard_wallsmall_boyet",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Boyet's Sound (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardKahapon",
+  "kind": "billboard_large_kahapon",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Gran Hotel Kahapon (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardKahaponHuge",
+  "kind": "billboard_huge_kahapon",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Gran Hotel Kahapon (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardKahaponTall",
+  "kind": "billboard_tall_kahapon",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Gran Hotel Kahapon (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardKahaponWall",
+  "kind": "billboard_wall_kahapon",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Gran Hotel Kahapon (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardKahaponWallhuge",
+  "kind": "billboard_wallhuge_kahapon",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Gran Hotel Kahapon (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardKahaponWallsmall",
+  "kind": "billboard_wallsmall_kahapon",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Gran Hotel Kahapon (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardGising",
+  "kind": "billboard_large_gising",
+  "chance": 60,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: Gising Pa Security (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardGisingHuge",
+  "kind": "billboard_huge_gising",
+  "chance": 60,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: Gising Pa Security (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardGisingTall",
+  "kind": "billboard_tall_gising",
+  "chance": 60,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: Gising Pa Security (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardGisingWall",
+  "kind": "billboard_wall_gising",
+  "chance": 60,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: Gising Pa Security (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardGisingWallhuge",
+  "kind": "billboard_wallhuge_gising",
+  "chance": 60,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: Gising Pa Security (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardGisingWallsmall",
+  "kind": "billboard_wallsmall_gising",
+  "chance": 60,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: Gising Pa Security (on a wall, small)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardAnyLarge",
+  "kind": "billboard_large_any",
+  "any": true,
+  "frame": "BillboardLarge01",
+  "name": "Kalye Billboard: any of our brands (rooftop)"
+ },
+ {
+  "mesh": "KLYBoardAnyHuge",
+  "kind": "billboard_huge_any",
+  "any": true,
+  "frame": "BillboardHuge02",
+  "name": "Kalye Billboard: any of our brands (rooftop, huge)"
+ },
+ {
+  "mesh": "KLYBoardAnyTall",
+  "kind": "billboard_tall_any",
+  "any": true,
+  "frame": "BillboardHuge01",
+  "name": "Kalye Billboard: any of our brands (rooftop, huge, with catwalk)"
+ },
+ {
+  "mesh": "KLYBoardAnyWall",
+  "kind": "billboard_wall_any",
+  "any": true,
+  "frame": "BillboardWallLarge02",
+  "name": "Kalye Billboard: any of our brands (on a wall)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardAnyWallhuge",
+  "kind": "billboard_wallhuge_any",
+  "any": true,
+  "frame": "BillboardWallHuge01",
+  "name": "Kalye Billboard: any of our brands (on a wall, huge)",
+  "wall": true
+ },
+ {
+  "mesh": "KLYBoardAnyWallsmall",
+  "kind": "billboard_wallsmall_any",
+  "any": true,
+  "frame": "BillboardWallMedium01",
+  "name": "Kalye Billboard: any of our brands (on a wall, small)",
+  "wall": true
+ }
+]
