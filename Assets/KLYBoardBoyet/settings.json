@@ -1,6 +1,0 @@
-{
-  "sharedAssets": {
-    "*{Model}/_NormalMap": "../KLYBoardTruth/KLYBoardTruth_Normal.png",
-    "*{Model}/_MaskMap": "../KLYBoardTruth/KLYBoardTruth_MaskMap.png"
-  }
-}

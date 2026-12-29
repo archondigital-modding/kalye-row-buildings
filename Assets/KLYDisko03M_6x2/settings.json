@@ -1,0 +1,8 @@
+{
+  "sharedAssets": {
+    "*{Model}/_BaseColorMap": "../KLYNeon/KLYNeon_BaseColor.png",
+    "*{Model}/_NormalMap": "../KLYNeon/KLYNeon_Normal.png",
+    "*{Model}/_MaskMap": "../KLYNeon/KLYNeon_MaskMap.png",
+    "*{Model}/_Emissive": "../KLYNeon/KLYNeon_Emissive.png"
+  }
+}

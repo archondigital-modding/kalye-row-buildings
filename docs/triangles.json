@@ -314,28 +314,28 @@
  {
   "name": "KLYEskina01R_2x2",
   "floors": 4,
-  "lod0": 3584,
-  "lod1": 1774,
+  "lod0": 3614,
+  "lod1": 1804,
   "lod2": 174,
   "size": [
    16.9,
    16.6,
    17.0
   ],
-  "mounts": 36
+  "mounts": 37
  },
  {
   "name": "KLYEskina01L_2x2",
   "floors": 4,
-  "lod0": 1362,
-  "lod1": 990,
+  "lod0": 1392,
+  "lod1": 1020,
   "lod2": 174,
   "size": [
    16.9,
    16.6,
    16.1
   ],
-  "mounts": 38
+  "mounts": 39
  },
  {
   "name": "KLYEskina02R_2x2",
@@ -348,7 +348,7 @@
    16.0,
    13.3
   ],
-  "mounts": 24
+  "mounts": 25
  },
  {
   "name": "KLYEskina02L_2x2",
@@ -361,33 +361,33 @@
    16.1,
    13.3
   ],
-  "mounts": 29
+  "mounts": 30
  },
  {
   "name": "KLYEskina03R_2x2",
   "floors": 4,
-  "lod0": 1616,
-  "lod1": 1152,
+  "lod0": 1646,
+  "lod1": 1182,
   "lod2": 120,
   "size": [
    16.9,
    16.9,
    16.9
   ],
-  "mounts": 29
+  "mounts": 30
  },
  {
   "name": "KLYEskina03L_2x2",
   "floors": 4,
-  "lod0": 2150,
-  "lod1": 1398,
+  "lod0": 2180,
+  "lod1": 1428,
   "lod2": 126,
   "size": [
    16.9,
    16.4,
    15.9
   ],
-  "mounts": 30
+  "mounts": 31
  },
  {
   "name": "KLYHotel01_2x2",
@@ -856,6 +856,19 @@
    13.0
   ],
   "mounts": 28
+ },
+ {
+  "name": "KLYDisko03_6x2",
+  "floors": 3,
+  "lod0": 910,
+  "lod1": 666,
+  "lod2": 118,
+  "size": [
+   48.0,
+   17.2,
+   13.1
+  ],
+  "mounts": 37
  },
  {
   "name": "KLYLikod01_1x1",
@@ -1352,6 +1365,19 @@
   "mounts": 68
  },
  {
+  "name": "KLYLikod39_6x2",
+  "floors": 0,
+  "lod0": 2196,
+  "lod1": 812,
+  "lod2": 14,
+  "size": [
+   47.9,
+   16.0,
+   5.0
+  ],
+  "mounts": 8
+ },
+ {
   "name": "KLYDaan01R_1x2",
   "floors": 0,
   "lod0": 727,
@@ -1376,5 +1402,213 @@
    5.2
   ],
   "mounts": 2
+ },
+ {
+  "name": "KLYDisko03N_6x2",
+  "floors": 0,
+  "lod0": 1627,
+  "lod1": 1089,
+  "lod2": 339,
+  "size": [
+   48.2,
+   17.3,
+   11.2
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03P_6x2",
+  "floors": 0,
+  "lod0": 124,
+  "lod1": 124,
+  "lod2": 24,
+  "size": [
+   21.7,
+   0.0,
+   2.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03Q_6x2",
+  "floors": 0,
+  "lod0": 124,
+  "lod1": 124,
+  "lod2": 24,
+  "size": [
+   21.7,
+   0.0,
+   2.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03A_6x2",
+  "floors": 0,
+  "lod0": 169,
+  "lod1": 94,
+  "lod2": 30,
+  "size": [
+   0.7,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03B_6x2",
+  "floors": 0,
+  "lod0": 177,
+  "lod1": 96,
+  "lod2": 32,
+  "size": [
+   1.1,
+   0.2,
+   1.1
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03C_6x2",
+  "floors": 0,
+  "lod0": 85,
+  "lod1": 46,
+  "lod2": 14,
+  "size": [
+   1.2,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03D_6x2",
+  "floors": 0,
+  "lod0": 70,
+  "lod1": 43,
+  "lod2": 13,
+  "size": [
+   0.5,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03E_6x2",
+  "floors": 0,
+  "lod0": 34,
+  "lod1": 25,
+  "lod2": 7,
+  "size": [
+   0.5,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03F_6x2",
+  "floors": 0,
+  "lod0": 22,
+  "lod1": 22,
+  "lod2": 6,
+  "size": [
+   0.2,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03G_6x2",
+  "floors": 0,
+  "lod0": 70,
+  "lod1": 46,
+  "lod2": 14,
+  "size": [
+   0.9,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03H_6x2",
+  "floors": 0,
+  "lod0": 73,
+  "lod1": 43,
+  "lod2": 13,
+  "size": [
+   0.6,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03I_6x2",
+  "floors": 0,
+  "lod0": 22,
+  "lod1": 22,
+  "lod2": 6,
+  "size": [
+   0.2,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03J_6x2",
+  "floors": 0,
+  "lod0": 48,
+  "lod1": 31,
+  "lod2": 9,
+  "size": [
+   0.7,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03K_6x2",
+  "floors": 0,
+  "lod0": 79,
+  "lod1": 46,
+  "lod2": 14,
+  "size": [
+   0.9,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03L_6x2",
+  "floors": 0,
+  "lod0": 177,
+  "lod1": 96,
+  "lod2": 32,
+  "size": [
+   1.1,
+   0.2,
+   1.1
+  ],
+  "mounts": 0
+ },
+ {
+  "name": "KLYDisko03M_6x2",
+  "floors": 0,
+  "lod0": 52,
+  "lod1": 37,
+  "lod2": 11,
+  "size": [
+   0.7,
+   0.2,
+   1.0
+  ],
+  "mounts": 0
  }
 ]

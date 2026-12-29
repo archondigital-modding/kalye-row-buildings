@@ -179,7 +179,7 @@ namespace Kalye
             MakeDecals(meshes);
             var list = JArray.Parse(Read("buildings.json"));
             int before = _made.Count; int index = -1; var missing = new List<string>();
-            var fittings = new Fittings(_prefabs, all); fittings.MakeBoards(JArray.Parse(Read("boards.json")), meshes);
+            var fittings = new Fittings(_prefabs, all);
             // Antennas and dishes turn up a little later than the rest while the game starts.
             // Decal packs come last: wait until they are in and nothing more is coming. A city that loads first simply goes without.
             _calm = all.Count == _last ? _calm + 1 : 0; _last = all.Count; bool settled = !Decals || fittings.HasDecals && _calm >= 5;   // they come in bursts
@@ -195,7 +195,7 @@ namespace Kalye
                 string mesh = (string)b["mesh"], id = (string)b["id"], yard = (string)b["yard"];
                 int width = (int)b["w"], depth = (int)b["d"], own = mesh[mesh.LastIndexOf('_') + 3] - '0', rear = depth - own;
                 string lot = width + "x" + depth; int mark, seed = index;   // only buildings on equal lots can turn into one another
-                bool ads = b["plain"] != null; if (ads) (mark, seed) = same[(string)b["plain"]]; else { marks.TryGetValue(lot, out mark); marks[lot] = mark + 1; same[id] = (mark, index); }   // one with a billboard levels up as the plain one does
+                bool ads = b["plain"] != null, unique = (bool?)b["unique"] == true; if (ads) (mark, seed) = same[(string)b["plain"]]; else { marks.TryGetValue(lot, out mark); marks[lot] = mark + 1; same[id] = (mark, index); }   // one with a billboard levels up as the plain one does
                 if (_made.Contains(id)) continue;
                 if (!meshes.TryGetValue(mesh, out var render)) { missing.Add(mesh); continue; }
                 RenderPrefab behind = null; if (yard != null && !meshes.TryGetValue(yard, out behind)) { missing.Add(yard); continue; }
@@ -208,8 +208,12 @@ namespace Kalye
                 var shapes = new List<ObjectMeshInfo> { new ObjectMeshInfo { m_Mesh = render, m_Position = new float3(-aside, 0f, 4f * rear), m_Rotation = quaternion.identity } };
                 if (behind != null) shapes.Add(new ObjectMeshInfo { m_Mesh = behind, m_Position = new float3(0f, 0f, -4f * own), m_Rotation = quaternion.identity });
                 if (way != null) shapes.Add(new ObjectMeshInfo { m_Mesh = way, m_Position = new float3(-beside, 0f, 4f * rear), m_Rotation = quaternion.identity });
+                bool whole = true;   // what shines on it, if that has meshes of its own
+                foreach (JArray sign in b["signs"] ?? new JArray())
+                    if (meshes.TryGetValue((string)sign[0], out var shine)) shapes.Add(new ObjectMeshInfo { m_Mesh = Shine(shine, (string)sign[1]), m_Position = new float3(-aside, 0f, 4f * rear), m_Rotation = quaternion.identity }); else { missing.Add((string)sign[0]); whole = false; }
+                if (!whole) continue;
                 var cars = (JObject)b["parking"]; if (cars != null) props = props.Concat(fittings.Bays(cars, props.Length)).ToArray();
-                for (int level = 1; level <= Levels; level++)
+                for (int level = 1; level <= (unique ? 1 : Levels); level++)
                 {
                     string name = NameOf(id, level);
                     if (_prefabs.TryGetPrefab(new PrefabID(nameof(BuildingPrefab), name), out _)) continue;
@@ -218,7 +222,11 @@ namespace Kalye
                     // The game knows corners: these are its first choice where two streets meet, and rare anywhere else.
                     string corner = (string)b["corner"]; if (corner != "") p.m_AccessType = corner == "right" ? BuildingAccessType.RightCorner : BuildingAccessType.LeftCorner;
                     p.m_Meshes = shapes.ToArray();
-                    var grows = p.AddComponent<SpawnableBuilding>(); grows.m_ZoneType = _zone; grows.m_Level = (byte)level; grows.m_LevelUpResources = new ResourceStackInEditor[0];
+                    if (unique) Unique(p, all, (string)b["name"], (string)b["icon"]);
+                    else
+                    {
+                        var grows = p.AddComponent<SpawnableBuilding>(); grows.m_ZoneType = _zone; grows.m_Level = (byte)level; grows.m_LevelUpResources = new ResourceStackInEditor[0];
+                    }
                     var holds = p.AddComponent<BuildingProperties>();
                     holds.m_ResidentialProperties = (int)b["homes"]; holds.m_AllowedSold = (bool)b["club"] ? ClubGoods : ShopGoods; holds.m_AllowedInput = Signature(mark);
                     holds.m_AllowedManufactured = new ResourceInEditor[0]; holds.m_AllowedStored = new ResourceInEditor[0]; holds.m_SpaceMultiplier = 1f;
@@ -276,6 +284,44 @@ namespace Kalye
             foreach (var l in e.m_SingleLights) l.intensity = Glow;
         }
 
+        /// <summary>One to a city, placed by hand, from the first day on: a signature building of our zone. It stands in the menu where the game's own ones for homes and shops do.</summary>
+        private void Unique(BuildingPrefab p, List<PrefabBase> all, string called, string icon)
+        {
+            p.AddComponent<PlaceableZonedBuilding>().m_ZoneType = _zone; p.AddComponent<UniqueObject>(); p.AddComponent<SignatureBuilding>().m_XPReward = 300;
+            UIObject best = null; int mark = -1;
+            foreach (var q in all.OfType<BuildingPrefab>())
+            {
+                if (!q.isBuiltin || !q.Has<SignatureBuilding>() || !q.TryGet<UIObject>(out var ui) || ui.m_Group == null || !q.TryGet<PlaceableZonedBuilding>(out var of) || of.m_ZoneType == null) continue;
+                bool shops = of.m_ZoneType.TryGet<ZoneProperties>(out var zp) && zp.m_AllowedSold != null && zp.m_AllowedSold.Length > 0;
+                int m = (of.m_ZoneType.m_AreaType == Game.Zones.AreaType.Residential ? 2 : of.m_ZoneType.m_AreaType == Game.Zones.AreaType.Commercial ? 1 : 0) + (shops ? 2 : 0);
+                if (m > mark) (best, mark) = (ui, m);
+            }
+            if (best == null) { Mod.Log.Warn($"Kalye: no menu for unique buildings found; {called} is only in Find It."); return; }
+            var button = p.AddComponent<UIObject>(); button.m_Group = best.m_Group; button.m_Priority = best.m_Priority + 1; button.m_Icon = Mod.Picture(icon) ?? best.m_Icon;
+            Mod.Log.Info($"Kalye: {called} is in the menu under '{best.m_Group.name}'.");
+        }
+
+        /// <summary>A part of a marquee that goes on and off, see <see cref="Fittings.Turn"/>. The game reads the timing when a mesh is added, so this needs copies of the imported ones, those for far away as well.</summary>
+        private RenderPrefab Shine(RenderPrefab mesh, string turn)
+        {
+            if (turn == null) return mesh;
+            var (seconds, curve) = Fittings.Turn(turn);
+            RenderPrefab Copy(RenderPrefab from)
+            {
+                string name = "Kalye Turns " + from.name.Split(' ')[0];
+                if (_prefabs.TryGetPrefab(new PrefabID(nameof(RenderPrefab), name), out var had) && had is RenderPrefab done) return done;
+                if (!from.TryGet<EmissiveProperties>(out var glow) || !glow.hasSingleLights) { Mod.Log.Warn($"Kalye: {from.name} does not glow, so it stays as it is."); return from; }
+                var copy = (RenderPrefab)from.Clone(name); copy.Remove<ObsoleteIdentifiers>();
+                var e = copy.GetComponent<EmissiveProperties>();
+                e.m_AnimationCurves = new List<EmissiveProperties.AnimationProperties> { new EmissiveProperties.AnimationProperties { m_Duration = seconds, m_Curve = curve } };
+                e.m_SingleLights = glow.m_SingleLights.Select(l => new EmissiveProperties.SingleLightMapping { materialId = l.materialId, purpose = EmissiveProperties.Purpose.NeonSign, color = l.color, colorOff = Color.black, intensity = Glow, luminance = l.luminance, responseTime = 0.04f, animationIndex = 0 }).ToList();
+                if (copy.TryGet<LodProperties>(out var far) && far.m_LodMeshes != null) far.m_LodMeshes = far.m_LodMeshes.Select(m => m == null ? m : Copy(m)).ToArray();
+                if (!_prefabs.AddPrefab(copy)) throw new InvalidOperationException("the game refused " + name);
+                return copy;
+            }
+            try { return Copy(mesh); } catch (Exception e) { Mod.Log.Warn(e, $"Kalye: {mesh.name} cannot go on and off, it stays lit."); return mesh; }
+        }
+
         /// <summary>The graffiti once more, as decals to put anywhere by hand (Find It lists them).</summary>
         private void MakeDecals(Dictionary<string, RenderPrefab> meshes)
         {
@@ -303,10 +349,9 @@ namespace Kalye
                     string side = (string)b["corner"];
                     // Told apart in lists such as Find It; every level looks the same.
                     t[$"Assets.NAME[{id}]"] = (string)b["name"] + (side == "" ? "" : $", {side} corner") + (b["back"] == null ? "" : ", " + (string)b["back"]) + (b["plain"] == null ? "" : ", with billboard") + (level == 1 ? "" : $" (level {level})");
-                    t[$"Assets.DESCRIPTION[{id}]"] = (string)b["corner"] == "" ? "A Kalye row building: a shop below and homes above" + (b["back"] == null ? "." : $", {b["back"]}.") : $"A Kalye street corner with shops on two streets, for the {b["corner"]} end of a block as seen from the street.";
+                    t[$"Assets.DESCRIPTION[{id}]"] = (bool?)b["unique"] == true ? (string)b["about"] : (string)b["corner"] == "" ? "A Kalye row building: a shop below and homes above" + (b["back"] == null ? "." : $", {b["back"]}.") : $"A Kalye street corner with shops on two streets, for the {b["corner"]} end of a block as seen from the street.";
                 }
             foreach (JObject d in JArray.Parse(Read("decals.json"))) { t[$"Assets.NAME[Kalye {d["mesh"]}]"] = (string)d["name"]; t[$"Assets.DESCRIPTION[Kalye {d["mesh"]}]"] = "Sprayed on, no background. For walls, roads and the ground."; }
-            foreach (JObject d in JArray.Parse(Read("boards.json"))) { t[$"Assets.NAME[Kalye {d["mesh"]}]"] = (string)d["name"]; t[$"Assets.DESCRIPTION[Kalye {d["mesh"]}]"] = (bool?)d["wall"] == true ? "One of the game's billboards with an advertiser from Kalye. Snaps to walls and facades." : "One of the game's billboards with an advertiser from Kalye. Stands on the ground, and snaps to roofs."; }
             Texts.Add(t);
         }
 

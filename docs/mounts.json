@@ -4371,10 +4371,17 @@
   },
   {
    "kind": "billboard_large_any",
-   "x": 4.08,
-   "y": -3.68,
-   "z": 14.5,
-   "turn": 45
+   "x": -0.92,
+   "y": -6.33,
+   "z": 14.57,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": 6.33,
+   "y": 1.26,
+   "z": 14.53,
+   "turn": 90
   }
  ],
  "KLYEskina01L_2x2": [
@@ -4646,11 +4653,18 @@
    "turn": 0
   },
   {
+   "kind": "billboard_large_any",
+   "x": 0.92,
+   "y": -6.38,
+   "z": 13.88,
+   "turn": 0
+  },
+  {
    "kind": "billboard_large_ad",
-   "x": -4.08,
-   "y": -3.68,
-   "z": 13.89,
-   "turn": -45
+   "x": -6.33,
+   "y": 0.6,
+   "z": 13.84,
+   "turn": -90
   }
  ],
  "KLYEskina02R_2x2": [
@@ -4827,10 +4841,17 @@
   },
   {
    "kind": "billboard_large_ratsilog",
-   "x": 4.08,
-   "y": -2.56,
-   "z": 10.01,
-   "turn": 45
+   "x": -0.92,
+   "y": -5.23,
+   "z": 10.07,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": 6.33,
+   "y": 0.44,
+   "z": 9.98,
+   "turn": 90
   }
  ],
  "KLYEskina02L_2x2": [
@@ -5042,10 +5063,17 @@
   },
   {
    "kind": "billboard_large_any",
-   "x": -4.08,
-   "y": -3.32,
-   "z": 10.02,
-   "turn": -45
+   "x": 0.92,
+   "y": -5.88,
+   "z": 10.11,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": -6.33,
+   "y": 1.23,
+   "z": 10.01,
+   "turn": -90
   }
  ],
  "KLYEskina03R_2x2": [
@@ -5257,10 +5285,17 @@
   },
   {
    "kind": "billboard_large_any",
-   "x": 4.08,
-   "y": -3.96,
-   "z": 15.29,
-   "turn": 45
+   "x": -0.92,
+   "y": -6.53,
+   "z": 15.24,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": 6.33,
+   "y": 0.23,
+   "z": 15.25,
+   "turn": 90
   }
  ],
  "KLYEskina03L_2x2": [
@@ -5478,11 +5513,18 @@
    "turn": 0
   },
   {
+   "kind": "billboard_large_any",
+   "x": 0.92,
+   "y": -6.14,
+   "z": 14.27,
+   "turn": 0
+  },
+  {
    "kind": "billboard_large_ad",
-   "x": -4.08,
-   "y": -3.6,
-   "z": 14.24,
-   "turn": -45
+   "x": -6.33,
+   "y": 0.7,
+   "z": 14.28,
+   "turn": -90
   }
  ],
  "KLYHotel01_2x2": [
@@ -14499,6 +14541,267 @@
    "turn": 0
   }
  ],
+ "KLYDisko03_6x2": [
+  {
+   "kind": "drive",
+   "x": -21.78,
+   "y": 0,
+   "z": 0,
+   "turn": 0
+  },
+  {
+   "kind": "aircon",
+   "x": 11.48,
+   "y": 7.8,
+   "z": 5.1,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": 11.48,
+   "y": 7.8,
+   "z": 8.1,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": 9.48,
+   "y": 7.8,
+   "z": 5.1,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": 9.48,
+   "y": 7.8,
+   "z": 8.1,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": -9.02,
+   "y": 7.8,
+   "z": 5.1,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": -9.02,
+   "y": 7.8,
+   "z": 8.1,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": -21.32,
+   "y": 7.8,
+   "z": 5.1,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": -21.32,
+   "y": 7.8,
+   "z": 8.1,
+   "turn": 180
+  },
+  {
+   "kind": "hvac",
+   "x": -9.4,
+   "y": 5.5,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": -6.4,
+   "y": 5.5,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": 6.4,
+   "y": 5.5,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": 9.4,
+   "y": 5.5,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "water_tank",
+   "x": 20.2,
+   "y": 6.1,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "water_tank",
+   "x": 22.2,
+   "y": 6.1,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "antenna",
+   "x": -21,
+   "y": 6.1,
+   "z": 12.5,
+   "turn": 0
+  },
+  {
+   "kind": "solar",
+   "x": 20.6,
+   "y": 5.7,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "solar",
+   "x": -13.4,
+   "y": 5.7,
+   "z": 9.9,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": -15.98,
+   "y": -8.25,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": -7.48,
+   "y": -8.25,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 0.02,
+   "y": -8.25,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 7.52,
+   "y": -8.25,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 16.02,
+   "y": -8.25,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": -22.58,
+   "y": -9.55,
+   "z": 6.1,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": -18.28,
+   "y": -9.55,
+   "z": 6.1,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": -13.98,
+   "y": -9.55,
+   "z": 6.1,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 14.02,
+   "y": -9.55,
+   "z": 6.1,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 18.32,
+   "y": -9.55,
+   "z": 6.1,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 22.62,
+   "y": -9.55,
+   "z": 6.1,
+   "turn": 0
+  },
+  {
+   "kind": "light_neon_pink",
+   "x": -4.5,
+   "y": -10.45,
+   "z": 8.0,
+   "turn": 0
+  },
+  {
+   "kind": "light_neon_red",
+   "x": 6.5,
+   "y": -10.45,
+   "z": 7.6,
+   "turn": 0
+  },
+  {
+   "kind": "light_alley",
+   "x": -21.78,
+   "y": 0,
+   "z": 2.6,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 0,
+   "y": 9.3,
+   "z": 4.4,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 14,
+   "y": 9.1,
+   "z": 5.2,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_huge_movie",
+   "x": -15.7,
+   "y": -5.15,
+   "z": 10.4,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_huge_movie",
+   "x": 0,
+   "y": -5.15,
+   "z": 10.4,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_huge_movie",
+   "x": 15.7,
+   "y": -5.15,
+   "z": 10.4,
+   "turn": 0
+  }
+ ],
  "KLYLikod01_1x1": [
   {
    "kind": "pot_big",
@@ -17059,6 +17362,72 @@
    "h": 5.2
   }
  ],
+ "KLYLikod39_6x2": [
+  {
+   "kind": "light_alley",
+   "x": -22.55,
+   "y": -0.2,
+   "z": 3.9,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 22.55,
+   "y": -0.2,
+   "z": 3.9,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": -8,
+   "y": 6.3,
+   "z": 4.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 8,
+   "y": 6.3,
+   "z": 4.2,
+   "turn": 0
+  },
+  {
+   "kind": "decal_tag",
+   "x": 0.0,
+   "y": 7.9,
+   "z": 1.3,
+   "turn": 180,
+   "w": 48.0,
+   "h": 5.2
+  },
+  {
+   "kind": "decal_tag",
+   "x": 23.95,
+   "y": 0.0,
+   "z": 1.2,
+   "turn": 90,
+   "w": 10.2,
+   "h": 5.2
+  },
+  {
+   "kind": "decal_tag",
+   "x": -23.95,
+   "y": 0.0,
+   "z": 1.2,
+   "turn": -90,
+   "w": 10.2,
+   "h": 5.2
+  },
+  {
+   "kind": "decal_vine",
+   "x": 22.35,
+   "y": 7.9,
+   "z": 0,
+   "turn": 180,
+   "w": 2.2,
+   "h": 5.2
+  }
+ ],
  "KLYDaan01R_1x2": [
   {
    "kind": "light_shop",
@@ -17093,6 +17462,325 @@
    "turn": 90,
    "w": 10.2,
    "h": 5.2
+  }
+ ],
+ "KLYDisko03N_6x2": [],
+ "KLYDisko03P_6x2": [],
+ "KLYDisko03Q_6x2": [],
+ "KLYDisko03A_6x2": [],
+ "KLYDisko03B_6x2": [],
+ "KLYDisko03C_6x2": [],
+ "KLYDisko03D_6x2": [],
+ "KLYDisko03E_6x2": [],
+ "KLYDisko03F_6x2": [],
+ "KLYDisko03G_6x2": [],
+ "KLYDisko03H_6x2": [],
+ "KLYDisko03I_6x2": [],
+ "KLYDisko03J_6x2": [],
+ "KLYDisko03K_6x2": [],
+ "KLYDisko03L_6x2": [],
+ "KLYDisko03M_6x2": [],
+ "KLYMart02_6x6": [
+  {
+   "kind": "light_white",
+   "x": -18.0,
+   "y": -13.5,
+   "z": 6.6,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": -6.0,
+   "y": -13.5,
+   "z": 6.6,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 6.0,
+   "y": -13.5,
+   "z": 6.6,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 18.0,
+   "y": -13.5,
+   "z": 6.6,
+   "turn": 0
+  },
+  {
+   "kind": "dumpster",
+   "x": -21,
+   "y": 17.2,
+   "z": 0.06,
+   "turn": 90
+  },
+  {
+   "kind": "dumpster",
+   "x": -21,
+   "y": 20.0,
+   "z": 0.06,
+   "turn": 90
+  },
+  {
+   "kind": "trash_bags",
+   "x": 21.5,
+   "y": 16.6,
+   "z": 0.06,
+   "turn": 0
+  },
+  {
+   "kind": "junk_pile",
+   "x": 21,
+   "y": 20.5,
+   "z": 0.06,
+   "turn": 0
+  },
+  {
+   "kind": "light_alley",
+   "x": -9,
+   "y": 18.8,
+   "z": 4.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_alley",
+   "x": 9,
+   "y": 18.8,
+   "z": 4.2,
+   "turn": 0
+  },
+  {
+   "kind": "aircon",
+   "x": 20.3,
+   "y": 15.1,
+   "z": 5.4,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": -20.3,
+   "y": 15.1,
+   "z": 5.4,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": 22.7,
+   "y": 15.1,
+   "z": 5.4,
+   "turn": 180
+  },
+  {
+   "kind": "aircon",
+   "x": -22.7,
+   "y": 15.1,
+   "z": 5.4,
+   "turn": 180
+  },
+  {
+   "kind": "hvac",
+   "x": -18,
+   "y": 11.0,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": -12,
+   "y": 11.0,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": -6,
+   "y": 11.0,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": 0,
+   "y": 11.0,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": 6,
+   "y": 11.0,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "hvac",
+   "x": 12,
+   "y": 11.0,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "water_tank",
+   "x": -21.5,
+   "y": 13.0,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "water_tank",
+   "x": -21.5,
+   "y": 10.8,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "antenna",
+   "x": 19.7,
+   "y": 12.3,
+   "z": 11.0,
+   "turn": 0
+  },
+  {
+   "kind": "solar",
+   "x": -15,
+   "y": 3,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "solar",
+   "x": -5,
+   "y": 3,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "solar",
+   "x": 5,
+   "y": 3,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "solar",
+   "x": 15,
+   "y": 3,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": -20.98,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": -14.99,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": -8.99,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": -3.0,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 3.0,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 8.99,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 14.99,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_shop",
+   "x": 20.98,
+   "y": -10.2,
+   "z": 3.2,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": -8,
+   "y": -11.6,
+   "z": 6.4,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 0,
+   "y": -11.6,
+   "z": 6.4,
+   "turn": 0
+  },
+  {
+   "kind": "light_white",
+   "x": 8,
+   "y": -11.6,
+   "z": 6.4,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": -19.1,
+   "y": -7.1,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": -9.55,
+   "y": -7.1,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": 0,
+   "y": -7.1,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": 9.55,
+   "y": -7.1,
+   "z": 8.4,
+   "turn": 0
+  },
+  {
+   "kind": "billboard_large_any",
+   "x": 19.1,
+   "y": -7.1,
+   "z": 8.4,
+   "turn": 0
   }
  ]
 }

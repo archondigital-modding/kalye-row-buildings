@@ -16,6 +16,9 @@ namespace Kalye
         /// <summary>The picture on the zone's button, or null to keep the game's own.</summary>
         public static string Icon { get; private set; }
 
+        private static string _folder;
+        public static string Picture(string file) => _folder != null && File.Exists(Path.Combine(_folder, file)) ? "coui://kalye/" + file : null;
+
         public void OnLoad(UpdateSystem updateSystem)
         {
             Log.Info($"Kalye {typeof(Mod).Assembly.GetName().Version} loading");
@@ -24,15 +27,14 @@ namespace Kalye
                 if (GameManager.instance.modManager.TryGetExecutableAsset(this, out var asset))
                 {
                     string folder = Path.GetDirectoryName(asset.path);
-                    if (File.Exists(Path.Combine(folder, "Kalye.svg"))) { UIManager.defaultUISystem.AddHostLocation("kalye", folder, false); Icon = "coui://kalye/Kalye.svg"; }
+                    if (File.Exists(Path.Combine(folder, "Kalye.svg"))) { UIManager.defaultUISystem.AddHostLocation("kalye", folder, false); Icon = "coui://kalye/Kalye.svg"; _folder = folder; }
                 }
             }
             catch (Exception e) { Log.Warn(e, "no picture for the zone button"); }
             // Prefabs made at run time must be there before the game initialises new prefabs in the same phase.
             try { updateSystem.UpdateBefore<StreetSystem, Game.Prefabs.PrefabInitializeSystem>(SystemUpdatePhase.PrefabUpdate); }
             catch (Exception e) { Log.Error(e, "Kalye could not start"); }
-            try { updateSystem.UpdateAt<BillboardSystem>(SystemUpdatePhase.GameSimulation); updateSystem.UpdateAt<BillboardToolSystem>(SystemUpdatePhase.PreTool);
-                  updateSystem.UpdateBefore<BillboardCheckSystem, Game.Tools.ValidationSystem>(SystemUpdatePhase.ModificationEnd); updateSystem.UpdateAfter<BillboardCheckedSystem, Game.Tools.ValidationSystem>(SystemUpdatePhase.ModificationEnd); }
+            try { updateSystem.UpdateAt<BillboardSystem>(SystemUpdatePhase.GameSimulation); }
             catch (Exception e) { Log.Error(e, "Kalye cannot put up billboards"); }
             try { updateSystem.UpdateAt<NeighbourSystem>(SystemUpdatePhase.GameSimulation); }
             catch (Exception e) { Log.Error(e, "Kalye cannot keep twins apart"); }

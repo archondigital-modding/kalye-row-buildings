@@ -28,9 +28,12 @@ namespace Kalye
             ["light_neon_red"] = ("Kalye Light Neon Red", new Color(1f, 0.10f, 0.08f), 11f, 10f, 5f),
             ["light_neon_pink"] = ("Kalye Light Neon Pink", new Color(1f, 0.18f, 0.55f), 11f, 10f, 5f),
             ["light_neon_amber"] = ("Kalye Light Neon Amber", new Color(1f, 0.48f, 0.08f), 11f, 10f, 5f),
+            ["light_white"] = ("Kalye Light White", new Color(1f, 0.90f, 0.86f), 9f, 10f, 4f),
+            ["light_neon_teal"] = ("Kalye Light Neon Teal", new Color(0.10f, 1f, 0.85f), 11f, 10f, 5f),
             ["light_neon_green"] = ("Kalye Light Neon Green", new Color(0.12f, 1f, 0.32f), 11f, 10f, 5f),
         };
 
+        private readonly List<MarkerObjectPrefab> _markers;
         private readonly PrefabSystem _prefabs;
         private readonly Dictionary<string, StaticObjectPrefab> _parts = new Dictionary<string, StaticObjectPrefab>(StringComparer.Ordinal);
         private readonly Dictionary<string, EffectPrefab> _lamps = new Dictionary<string, EffectPrefab>(StringComparer.Ordinal);
@@ -40,6 +43,7 @@ namespace Kalye
         public Fittings(PrefabSystem prefabs, List<PrefabBase> all)
         {
             _prefabs = prefabs;
+            _markers = all.OfType<MarkerObjectPrefab>().Where(p => p.isBuiltin).ToList();
             foreach (var p in all.OfType<StaticObjectPrefab>()) 
             {
                 if (p is BuildingPrefab) continue;
@@ -50,8 +54,8 @@ namespace Kalye
             if (_model == null) Mod.Log.Warn($"Kalye: the game has no '{LampModel}' any more, so there are no lights on the street.");
         }
 
-        private static readonly string[] Needed = { "CommercialACMachineRoofRandom01", "CommercialACVentRoofRandom01", "ACMachineRoof01", "SolarPanelMedium02", "AntennaRoofRandom01", "SatelliteDishRoofRandom01", "Tank01", "FireEscapeBottom01", "FireEscapeMiddle01", "FireEscapeTop01", Bay, "TrashContainerEmpty01", LargeFrame, HugeFrame, TallFrame, WallFrame, "BillboardWallLarge02", "BillboardWallMedium01" };
-        public bool Complete => _model != null && Needed.All(n => Find(n, out _));
+        private static readonly string[] Needed = { "CommercialACMachineRoofRandom01", "CommercialACVentRoofRandom01", "ACMachineRoof01", "SolarPanelMedium02", "AntennaRoofRandom01", "SatelliteDishRoofRandom01", "Tank01", "FireEscapeBottom01", "FireEscapeMiddle01", "FireEscapeTop01", Bay, "TrashContainerEmpty01", LargeFrame, HugeFrame, TallFrame, WallFrame };
+        public bool Complete => _model != null && BoardsReady && Needed.All(n => Find(n, out _));
 
         public ObjectSubObjectInfo[] Props(JArray mounts, int floors, int width, int seed)
         {
@@ -91,39 +95,21 @@ namespace Kalye
         }
 
         // ── Billboards ──
-        // The game's own, with whatever it advertises, or a copy of one with a picture of ours in front of the advertiser (boards.json).
+        // With Karatula there: its ads and movies. Without it: the game's own frames, with whatever they advertise.
         private const string LargeFrame = "BillboardLarge01", HugeFrame = "BillboardHuge02", TallFrame = "BillboardHuge01", WallFrame = "BillboardWallHuge01";
-        private readonly Dictionary<string, string> _boards = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, (string size, string frame)> Frames = new Dictionary<string, (string, string)> { ["large"] = ("Large", LargeFrame), ["huge"] = ("Huge", HugeFrame), ["tall"] = ("Tall", TallFrame), ["wallhuge"] = ("WallHuge", WallFrame) };
 
-        /// <summary>Also to put anywhere by hand: Find It lists them.</summary>
-        public void MakeBoards(JArray list, Dictionary<string, RenderPrefab> meshes)
+        /// <summary>"billboard_huge_any": the size, then what is on it; "movie" is any of Karatula's film posters, "ad" is the game's own on purpose.</summary>
+        private string Board(string kind)
         {
-            int made = 0; var any = new Dictionary<string, StaticObjectPrefab>(StringComparer.Ordinal);
-            // First the ones that stand for "any of our brands" on a frame, as the game's own plain frames do for its advertisers.
-            foreach (var b in list.OrderBy(b => (bool?)b["any"] == true ? 0 : 1))
-            {
-                string name = "Kalye " + (string)b["mesh"], kind = (string)b["kind"], size = kind.Substring(0, kind.LastIndexOf('_')); bool stands = (bool?)b["any"] == true;
-                if (_prefabs.TryGetPrefab(new PrefabID(nameof(StaticObjectPrefab), name), out var there)) { _boards[kind] = name; if (stands) any[size] = (StaticObjectPrefab)there; continue; }
-                RenderPrefab picture = null;
-                if (!Find((string)b["frame"], out var frame) || frame.m_Meshes == null || !(stands ? list.Any(o => meshes.ContainsKey((string)o["mesh"])) : meshes.TryGetValue((string)b["mesh"], out picture))) continue;
-                var p = (StaticObjectPrefab)frame.Clone(name);
-                p.Remove<ObsoleteIdentifiers>(); p.Remove<Unlockable>(); p.Remove<UIObject>(); p.Remove<AssetPackItem>();
-                p.Remove<PlaceholderObject>(); p.Remove<SpawnableBrandDummy>(); p.Remove<EditorAssetCategoryOverride>();
-                if (stands) p.AddComponent<PlaceholderObject>();
-                else
-                {
-                    p.m_Meshes = frame.m_Meshes.Append(new ObjectMeshInfo { m_Mesh = picture, m_Position = float3.zero, m_Rotation = quaternion.identity }).ToArray();
-                    if (any.TryGetValue(size, out var group)) { var s = p.AddComponent<SpawnableObject>(); s.m_Placeholders = new ObjectPrefab[] { group }; s.m_Probability = (int)b["chance"]; }
-                }
-                p.Remove<PlaceableObject>(); p.AddComponent<PlaceableObject>().m_ConstructionCost = 0u;
-                if ((bool?)b["wall"] == true) { p.Remove<AttachedObject>(); p.AddComponent<AttachedObject>().m_AttachType = AttachedObjectType.Wall; }   // after the line above, which would put it on the ground
-                if (!_prefabs.AddPrefab(p)) continue;
-                _boards[kind] = name; made++; if (stands) any[size] = p;
-            }
-            if (made > 0) Mod.Log.Info($"Kalye: {made} billboards.");
+            var k = kind.Split('_'); var (size, frame) = Frames[k[1]]; if (k[2] == "ad") return frame;
+            string name = k[2] == "movie" ? "Karatula AnyMovie" + size : "Karatula " + (k[2] == "truth" || k[2] == "bridge" ? "Malabanan" : "") + char.ToUpperInvariant(k[2][0]) + k[2].Substring(1) + (size == "Large" && k[2] != "any" ? "" : size);
+            if (!_prefabs.TryGetPrefab(new PrefabID(nameof(StaticObjectPrefab), name), out var p) || !(p is StaticObjectPrefab board)) return frame;
+            _parts[name] = board; return name;
         }
 
-        private string Board(string kind) => _boards.TryGetValue(kind, out var ours) ? ours : kind.StartsWith("billboard_huge", StringComparison.Ordinal) ? HugeFrame : kind.StartsWith("billboard_tall", StringComparison.Ordinal) ? TallFrame : kind.StartsWith("billboard_wallhuge", StringComparison.Ordinal) ? WallFrame : LargeFrame;
+        /// <summary>Karatula is not installed, or has made its billboards.</summary>
+        private bool BoardsReady => !AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "Karatula") || _prefabs.TryGetPrefab(new PrefabID(nameof(StaticObjectPrefab), "Karatula AnyLarge"), out _);
 
         private static int Pick(JToken m, int seed, int of) => (int)(((uint)seed * 2654435761u ^ (uint)math.round(math.abs((float)m[1]) * 70f + math.abs((float)m[2]) * 130f + (float)m[3] * 50f) * 40503u) % 65521u % (uint)of);
 
@@ -150,8 +136,27 @@ namespace Kalye
             if (!Find(Bay, out var bay) || Net == null) { Mod.Log.Warn("Kalye: the game's parking bays or car paths are gone, so nobody can park."); yield break; }
             foreach (var s in cars["slots"])
                 yield return new ObjectSubObjectInfo { m_Object = bay, m_Position = new float3(-(float)s[0], 0f, -(float)s[1]), m_Rotation = quaternion.RotateY(math.radians((float)s[2])), m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+            if (cars["dock"] != null)
+            {
+                if (Dock != null) yield return new ObjectSubObjectInfo { m_Object = Dock, m_Position = new float3(-(float)cars["dock"][0], 0f, -(float)cars["dock"][1]), m_Rotation = quaternion.identity, m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+                else Mod.Log.Warn("Kalye: the game has no marker for loading goods from a road, so lorries come to the front door.");
+            }
             if (_prefabs.TryGetPrefab(new PrefabID(nameof(MarkerObjectPrefab), FootAccess), out var door) && door is ObjectPrefab access)
-                yield return new ObjectSubObjectInfo { m_Object = access, m_Position = new float3(-(float)cars["x"], 0f, 15.5f), m_Rotation = quaternion.identity, m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+                yield return new ObjectSubObjectInfo { m_Object = access, m_Position = new float3(-(float)cars["x"], 0f, (float?)cars["foot"] ?? 15.5f), m_Rotation = quaternion.identity, m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+        }
+
+        /// <summary>The game's own marker for a place where lorries load and unload. Only vehicles that carry goods are sent there; the game ties it to the nearest road.</summary>
+        private ObjectPrefab _dock; private bool _dockTried;
+        private ObjectPrefab Dock
+        {
+            get
+            {
+                if (_dockTried) return _dock;
+                _dockTried = true;
+                _dock = _markers.Where(p => p.TryGet<Game.Prefabs.SpawnLocation>(out var s) && s.m_ConnectionType == Game.Prefabs.RouteConnectionType.Cargo && (s.m_RoadTypes & Game.Net.RoadTypes.Car) != 0 && !s.m_RequireAuthorization).OrderBy(p => p.name, StringComparer.Ordinal).FirstOrDefault();
+                if (_dock != null) Mod.Log.Info($"Kalye: lorries are sent to '{_dock.name}'.");
+                return _dock;
+            }
         }
 
         private NetPrefab _net;
@@ -168,6 +173,14 @@ namespace Kalye
             }
             var sub = p.AddComponent<ObjectSubNets>(); sub.m_InvertWhen = NetInvertMode.Never; sub.m_SubNets = nets.ToArray();
             var grounds = new List<ObjectSubAreaInfo>(); float side = p.m_LotWidth * 4f, back = -depth * 4f;
+            if ((string)cars["way"] == "front")   // a lane and a row of cars between the street and the shop: the game's concrete under them, and all of it to walk on. y in the data runs to the back.
+            {
+                float near = -(float)cars["ground"][0], far = -(float)cars["ground"][1]; var corners = new[] { new float3(side - 0.3f, 0f, near), new float3(side - 0.3f, 0f, far), new float3(-side + 0.3f, 0f, far), new float3(-side + 0.3f, 0f, near) };
+                if (_prefabs.TryGetPrefab(new PrefabID(nameof(SurfacePrefab), GravelModel), out var hard) && hard is AreaPrefab concrete) grounds.Add(Area(concrete, corners));
+                if (_prefabs.TryGetPrefab(new PrefabID(nameof(SpacePrefab), OnFoot), out var feet) && feet is AreaPrefab steps) grounds.Add(Area(steps, corners));
+                if (grounds.Count > 0) p.AddComponent<ObjectSubAreas>().m_SubAreas = grounds.ToArray();
+                return;
+            }
             if (Gravel != null) grounds.Add(Area(Gravel, new float3(side, 0f, 0.3f), new float3(side, 0f, back), new float3(-side, 0f, back), new float3(-side, 0f, 0.3f)));
             if (grounds.Count > 0) p.AddComponent<ObjectSubAreas>().m_SubAreas = grounds.ToArray();
             if (!_prefabs.TryGetPrefab(new PrefabID(nameof(SpacePrefab), OnFoot), out var walk) || !(walk is AreaPrefab area)) return;
@@ -290,6 +303,28 @@ namespace Kalye
                 if (lamp != null) list.Add(new EffectSource.EffectSettings { m_Effect = lamp, m_PositionOffset = Place(m), m_Rotation = quaternion.identity, m_Scale = new float3(1f), m_Intensity = 1f, m_ParentMesh = 0, m_AnimationIndex = -1 });
             }
             return list;
+        }
+
+        /// <summary>How a part of a marquee goes on and off: seconds for one round, and brightness over that round. "run3of13": the fourth of thirteen letters that a light runs through
+        /// without end: each flares up as it passes and fades to a glow, so that the line can always be read. "bulb0", "bulb1": bulbs that take turns.
+        /// Parts with rounds of equal length keep time with each other on one building.</summary>
+        public static (float seconds, UnityEngine.AnimationCurve curve) Turn(string kind)
+        {
+            float seconds; Func<float, float> at; var times = new List<float> { 0f, 1f };
+            if (kind.StartsWith("run", StringComparison.Ordinal))
+            {
+                var k = kind.Substring(3).Split(new[] { "of" }, StringSplitOptions.None); float c = (int.Parse(k[0]) + 0.5f) / int.Parse(k[1]); const float rise = 0.02f, tail = 0.42f, glow = 0.24f; seconds = 3.6f;
+                at = t => { float d = (t - c + 2f) % 1f; return glow + (1f - glow) * (d > 1f - rise ? (d - 1f + rise) / rise : math.max(0f, 1f - d / tail)); };
+                foreach (float d in new[] { -rise, 0f, tail }) times.Add((c + d + 1f) % 1f);
+            }
+            else { bool second = kind.EndsWith("1", StringComparison.Ordinal); seconds = 0.9f; at = t => (t % 1f < 0.5f) != second ? 1f : 0f; times.AddRange(new[] { 0.49f, 0.5f, 0.99f }); }
+            var keys = times.Distinct().OrderBy(t => t).Select(t => new Keyframe(t, at(t == 1f ? 0f : t))).ToArray();
+            for (int i = 0; i < keys.Length; i++)   // straight lines between them
+            {
+                if (i > 0) keys[i].inTangent = (keys[i].value - keys[i - 1].value) / (keys[i].time - keys[i - 1].time);
+                if (i < keys.Length - 1) keys[i].outTangent = (keys[i + 1].value - keys[i].value) / (keys[i + 1].time - keys[i].time);
+            }
+            return (seconds, new UnityEngine.AnimationCurve(keys));
         }
 
         private EffectPrefab Lamp(string kind)

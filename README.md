@@ -127,14 +127,11 @@ The lots are four cells deep.
 
 ## Billboards
 
-Some of the wider buildings have room for a billboard: on the roof deck, on the wall, or two at once on top of Hatinggabi. The frames, catwalks and lamps are the game's own.
+Some of the wider buildings have room for a billboard: on the roof deck, on the wall, two at once on top of Hatinggabi, or one along each street on the corner buildings. The mod puts them up by itself, at random, on buildings near a junction, a wide road or a highway. Anywhere else only a few buildings of level 5 get one. Two are never closer than 30 m, and one that is up stays up.
 
-- **Where somebody sees them.** The mod puts them up by itself, at random, on buildings near a junction, a wide road or a highway. Anywhere else only a few buildings of level 5 get one. Two are never closer than 30 m, and one that is up stays up.
-- **What is on them.** The game's own ads, the made-up brands of this pack, or Malabanan.
-- **By hand.** Search for "Kalye Billboard" in Find It: 15 pictures in six sizes, for roofs and for walls, and an "any of our brands" version that picks one for you. Point at a roof or a wall and the billboard snaps to it. This works for the game's own billboards too. While one is in your hand the game does not complain about overlapping items.
-- **The buildings themselves** are in Find It as well, with "with billboard" in the name.
+They show the game's own ads. With **Karatula** installed, a mod of its own, most of them show the made-up brands of this pack, Malabanan and hand-painted movie boards instead. Karatula also lets you put billboards on any roof or wall by hand. Kalye does not need it.
 
-Your own picture: put a PNG (2.13 times as wide as it is high) in `AssetKit/brands/billboards/`, add it to `BOARDS` in `AssetKit/build_boards.py`, run that script and import the new folders.
+The buildings are in Find It as well, with "with billboard" in the name.
 
 ## Cracks and graffiti
 
@@ -228,8 +225,6 @@ python AssetKit/brands/draw_tenants.py
 python AssetKit/brands/draw_boards.py
 python AssetKit/build_atlas.py               # --plain leaves out all real ads, --half saves at 2048
 python AssetKit/build_kit.py Assets
-python AssetKit/brands/draw_billboards.py    # the pictures on the billboards
-python AssetKit/build_boards.py Assets       # the billboards themselves
 python AssetKit/build_gravel.py              # the gravel of the parking lots, goes into the mod
 python AssetKit/build_data.py                # what the mod reads
 python AssetKit/build_decals.py Assets       # the graffiti as decals
@@ -255,7 +250,7 @@ The shop fronts and some of the pictures used for the textures were made with an
 | Models, textures, shop fronts, made-up brands | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Yes, with credit: "Kalye by archondigital" and a link here |
 | Mod code in `Mod/`, and scripts: `AssetKit/**/*.py` | GPL-3.0 | Yes, under the same licence |
 | **Advertisements** (GCash, Maya, and the Globe, Smart, TNT, TM, Sun and DITO logos) | Belong to their owners. **No licence is given** | Not from us: ask the owners, or build with `--plain` |
-| **Malabanan** signs and billboards | From the parody site malabananstrat.com, no copyright claimed | Yes |
+| **Malabanan** signs | From the parody site malabananstrat.com, no copyright claimed | Yes |
 | **Portrait stencils** of Post Malone and Jack Black | Made from photographs that are not ours. **No licence is given** | Not from us |
 
 The full list, with the fonts, is in [LICENSE.md](LICENSE.md).

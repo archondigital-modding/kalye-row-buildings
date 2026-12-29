@@ -101,7 +101,7 @@ def _roofs():
     q = dict(KLYManok01=one("any"), KLYMart01=one("ad"), KLYTunog02=one("any"), KLYHardware02=one("truth", .95), KLYHardware05=one("ad", .95), KLYHardware07=one("any", .95), KLYBodega03=big("any"), KLYBodega04=big("bridge"), KLYBodega06=big("ad"),
              KLYDisko01=[("tall", "any", -5.2, 5.15, .5, 0), ("large", "any", 7.3, 2.4, .65, 0)], KLYKTV02=[("large", "ad", -1.6, .7, 0, 0)],
              KLYUkay01=wall("any", 0, -8.8, 9.4), KLYPaupahan01=wall("ad", .6, -8.35, 10.0), KLYModerno01=wall("any", -4.6, -8.63, 10.0), KLYModerno03=wall("bridge", 4.6, -7.04, 10.0), KLYTunog03=wall("ad", 0, -8.03, 9.4))
-    for n, (r, l, up) in dict(KLYEskina01=("any", "ad", .9), KLYEskina02=("ratsilog", "any", 0), KLYEskina03=("any", "ad", 1.7)).items(): P[n + "R"]["cornerad"], P[n + "L"]["cornerad"] = (r, up), (l, up)   # across the corner, facing the crossing, up over its crown
+    for n, (r, l, up) in dict(KLYEskina01=(("any", "any"), ("any", "ad"), .9), KLYEskina02=(("ratsilog", "any"), ("any", "any"), 0), KLYEskina03=(("any", "any"), ("any", "ad"), 1.7)).items(): P[n + "R"]["cornerads"], P[n + "L"]["cornerads"] = (*r, up), (*l, up)   # one along each street, at the edge, up over its crown
     for n, v in q.items(): P[n]["roofads"] = v
 
 
@@ -442,11 +442,12 @@ def eskina(m, s, lod, x0, x1, yf, yb, over, top, r, mount):
         for p, q in (((a, c), (b, c)), ((b, c), (b, d)), ((b, d), (a, d)), ((a, d), (a, c))): sd = Side(p, q); quad(sd.at(0, top), sd.at(sd.len, top), sd.at(sd.len, top + 2.6), sd.at(0, top + 2.6), rect(paint, sd.len, 2.6, r))
         quad((a, c, top + 2.6), (b, c, top + 2.6), (b, d, top + 2.6), (a, d, top + 2.6), rect("concrete", 3, 4, r)); sd = Side((a, c), (b, c)); quad(sd.at(.9, top + .02, .04), sd.at(1.9, top + .02, .04), sd.at(1.9, top + 2.1, .04), sd.at(.9, top + 2.1, .04), rect("door3"))
     put("antenna", X0 + 2.7, yb - 2, top + 2.6); put("water_tank", X1 - 2.2, yb - 2.4, top); put("hvac", (X0 + X1) / 2, yb - 5.5, top); put("solar", (X0 + X1) / 2 - 1, yf + 3.6, top)
-    if "cornerad" in s:
-        art, up = s["cornerad"]; x, y, e = X1 - 3.9, yf + 3.9, .7071; put(f"billboard_large_{art}", x, y, top + up, 45)
-        at = lambda u, v: (x + (u - v) * e, y + (u + v) * e)   # along the board, and back from it
-        if up and lod < 2:   # beams under its feet
-            for u in (-3.75, 0, 3.75):
+    if "cornerads" in s:
+        front, side, up = s["cornerads"]
+        for art, x, y, turn in ((front, X1 - 8.9, yf + 1.31, 0), (side, X1 - 1.65, min(yf + 8.9, yb - 4.7), 90)):   # clear of the round corner
+            put(f"billboard_large_{art}", x, y, top + up, turn); e, f = (1, 0) if turn == 0 else (0, 1)
+            at = lambda u, v: (x + u * e - v * f, y + u * f + v * e)   # along the board, and back from it
+            for u in (-3.75, 0, 3.75) if up and lod < 2 else ():   # beams under its feet
                 q = [at(u - .2, -.45), at(u + .2, -.45), at(u + .2, 2.9), at(u - .2, 2.9)]; [quad((*q[i], top), (*q[(i + 1) % 4], top), (*q[(i + 1) % 4], top + up), (*q[i], top + up), rect("concrete", 3, .8, r)) for i in range(4)]; quad(*((*c, top + up) for c in q), rect("concrete", 3, .4, r))
 
 
@@ -840,6 +841,7 @@ def relic_whole(m, sd, full, top, floors, cuts, off, well, porch, ban, lod, r):
 
 
 def building(name, lod, mounts=None):
+    if P[name].get("solo"): return SOLO[P[name]["solo"]](name, lod, mounts)
     s = P[name]; m = Mesh(); rnd = lambda tag: random.Random(f"{s['seed']}:{tag}"); paint = s["paint"]; W, D = s["w"] * CELL, s["d"] * CELL; ll, lr = s.get("lean", (0, 0)); mount = (lambda kind, x, y, z, turn=0: mounts.append(dict(kind=kind, x=round(x, 2), y=round(y, 2), z=round(z, 2), turn=turn))) if mounts is not None else (lambda *a, **k: None)
     x0, x1, yf, yb = -W / 2 + .02 - ll, W / 2 - .02 + lr, -D / 2 + .15 + s["set"], D / 2 - .15 - s["short"]; over = 1.0; yg = yf + over; top = GROUND + FLOOR * (s["floors"] - 1); X0, X1, cn = x0, x1, s.get("corner"); x0, x1 = x0 + (cn == "l"), x1 - (cn == "r"); full = x1 - x0; two = lambda a, b, c, d, uv: both_sides(m, a, b, c, d, uv)
     # ── ground ──
@@ -1265,6 +1267,8 @@ def backyard(name, lod, mounts=None):
             if lod < 2: m.quad((b, y0, 2.96), (a, y0, 2.96), (a, y1, 2.56), (b, y1, 2.56), rect("dark")); [block(m, x - .06, x + .06, yy - .06, yy + .06, 0, zz, rect("steel")) for x in (a + .08, b - .08) for yy, zz in ((y0 + .1, 2.95), (y1 - .2, 2.6))]
         if lod < 2: [(block(m, x - .06, x + .06, Y0 + 7.8 - .06, Y0 + 7.8 + .06, 0, 4.2, rect("steel")), block(m, x - .3 * e if e > 0 else x, x if e > 0 else x + .3, Y0 + 7.6, Y0 + 8.0, 4.1, 4.2, rect("lamp"), rect("steel"))) for x, e in ((X0 + .25, -1), (X1 - .25, 1))]
         mount("light_alley", X0 + 1.4, Y0 + 7.8, 3.9); mount("light_shop", X1 - 1.4, Y0 + 7.8, 3.9)
+        if s["w"] > 3:   # two posts in the middle as well, against the back wall
+            for x in (-8, 8): lod < 2 and (block(m, x - .06, x + .06, Y1 - .3, Y1 - .18, 0, 4.6, rect("steel")), block(m, x - .35, x + .35, Y1 - .8, Y1 - .3, 4.5, 4.6, rect("lamp"), rect("steel"))); mount("light_shop", x, Y1 - 1.6, 4.2)
         worn_("tag", (X0 + X1) / 2, Y1, 1.3, 180, W, 5.2); worn_("tag", X1, Y0 + D / 2, 1.2, 90, 10.2, 5.2); worn_("tag", X0, Y0 + D / 2, 1.2, -90, 10.2, 5.2); worn_("vine", X1 - 1.6, Y1, 0, 180, 2.2, 5.2)
     elif kind == "court": court(m, s, lod, X0, X1, Y0, Y1, r, plan, wall, fence, pad, shack, line, drums, green, jovi, worn_, mount)
     else:
@@ -1418,26 +1422,281 @@ def gap(name, lod, mounts=None):
     return m
 
 
+# ── Discovery ──
+# The unique building of the set, six cells wide: a white club with a screen across its front that says "Discovery", then "Some like it hot". Drawn on its own, because it shares little with the
+# row houses: the walls are on the atlas, everything that shines is on a sheet of its own (draw_discovery.py), in several meshes, because the game can switch a whole mesh on and off, no less.
+# N: burns all night, the name on the ledge among it. A to M: the thirteen letters of the line on the face of the ledge, through which a light runs without end. P and Q: its bulbs, which take turns.
+N_ = json.load(open(f"{HERE}/neon/neon.json")); nrect = lambda n: [(N_[n]["u0"], N_[n]["v0"]), (N_[n]["u1"], N_[n]["v0"]), (N_[n]["u1"], N_[n]["v1"]), (N_[n]["u0"], N_[n]["v1"])]
+B("KLYDisko03", 6, 2, 3, "p_white", [], top="deck", club=True, solo="discovery", unique=True, drive=True, passage=0, ads=[], set=.15, short=.3, tall=1., skew=0., bow=0., bay=0.)
+P["KLYDisko03"]["roofads"] = [("huge", "movie", x, 2.7, .5, 0) for x in (-15.7, 0, 15.7)]   # "movie": one of Karatula's hand-painted film posters, whichever
+RUN = "ABCDEFGHIJKLM"
+X = {f"KLYDisko03{k}": dict(w=6, d=2, sheet="KLYNeon") for k in "NPQ" + RUN}
+DX0, DX1, DYF, DYB, DTOP = -23.98, 23.98, -7.85, 7.7, GROUND + 2 * FLOOR; GATE = (.3, 4.1); DOOR = 23.98; LEDGE = (12.9, 35.06, 4.45, 6.55, 1.35);   # from, to, bottom, top, how far out
+POSTS = [4.1 + 43.4 * k / 11 for k in range(12)]; FINS = [.55 + 1.72 * k for k in range(8)] + [47.41 - 1.72 * k for k in range(8)]
+
+
+def discovery(name, lod, mounts=None):
+    s = P[name]; m = Mesh(); r = random.Random("disco"); near = lod < 2; x0, x1, yf, yb, top = DX0, DX1, DYF, DYB, DTOP; W = x1 - x0; yg = yf + 1.; ph = 1.; wh = "f_white"
+    mount = lambda k, x, y, z, turn=0: mounts.append(dict(kind=k, x=round(x, 2), y=round(y, 2), z=round(z, 2), turn=turn)) if mounts is not None else None
+    fr, gr, ri, ba, le = Side((x0, yf), (x1, yf)), Side((x0, yg), (x1, yg)), Side((x1, yf), (x1, yb)), Side((x1, yb), (x0, yb)), Side((x0, yb), (x0, yf))
+    def wall(sd, a, b, z0, z1, mat=wh, o=0.):
+        n = max(1, round((b - a) / 4)) if lod == 0 else 1; [sd.panel(m, a + (b - a) * q / n, a + (b - a) * (q + 1) / n, z0, z1, rect(mat, (b - a) / n, z1 - z0, r), o) for q in range(n)]
+    if near: flat(m, x0, x1, -8, 8, .06, "concrete", r); [Side(a, b).panel(m, 0, 48, -.6, .06, rect("concrete", 3, .6, r)) for a, b in (((-24, -8), (24, -8)), ((24, 8), (-24, 8)))]
+    g0, g1 = GATE
+    wall(gr, g1, W, -.4, GROUND); wall(gr, 0, g0, -.4, GROUND); wall(gr, g0, g1, 3.1, GROUND)
+    for z in range(2): wall(fr, 0, W, GROUND + FLOOR * z, GROUND + FLOOR * (z + 1))
+    for sd, c, d in ((ri, 1., ri.len), (le, 0., le.len - 1.)):
+        wall(sd, c, d, -.4, GROUND)
+        for z in range(2): wall(sd, 0, sd.len, GROUND + FLOOR * z, GROUND + FLOOR * (z + 1))
+    wall(ba, 0, W - g1, -.4, GROUND); wall(ba, W - g0, W, -.4, GROUND); wall(ba, W - g1, W - g0, 3.1, GROUND)
+    for z in range(2): wall(ba, 0, W, GROUND + FLOOR * z, GROUND + FLOOR * (z + 1))
+    m.quad((x0, yf, GROUND), (x0, yg, GROUND), (x1, yg, GROUND), (x1, yf, GROUND), rect("trim"))
+    # the way through to the parking
+    if near:
+        for a, b in (((x0 + g0, yg), (x0 + g0, yb)), ((x0 + g1, yb), (x0 + g1, yg))): wall(Side(a, b), 0, yb - yg, 0, 3.1)
+        m.quad((x0 + g0, yg, 3.1), (x0 + g0, yb, 3.1), (x0 + g1, yb, 3.1), (x0 + g1, yg, 3.1), rect("trim")); c = (g0 + g1) / 2
+        for y in (-4, 0, 4): block(m, x0 + c - .7, x0 + c + .7, y - .06, y + .06, 3.0, 3.09, rect("lamp")); m.quad((x0 + c - .7, y - .06, 3.), (x0 + c - .7, y + .06, 3.), (x0 + c + .7, y + .06, 3.), (x0 + c + .7, y - .06, 3.), rect("lamp"))
+        for q in (g0 - .02, g1 - .1): [gr.panel(m, q, q + .12, .1 + .5 * k, .6 + .5 * k, rect("yellow" if k % 2 else "dark"), .03) for k in range(3)] if lod == 0 else None
+    else: gr.panel(m, g0, g1, 0, 3.1, rect("dark")); ba.panel(m, W - g1, W - g0, 0, 3.1, rect("dark"))
+    mount("drive", x0 + (g0 + g1) / 2, 0, 0)
+    # the street side: posts, white fins, a rounded-off ledge between floors
+    if near:
+        for q in [0., *POSTS]:
+            q = min(q, W - .4)
+            if abs(q + .2 - DOOR) > 3.6: block(m, x0 + q, x0 + q + .4, yf + .02, yf + .42, -.4, GROUND, rect(wh, .4, 3, r))
+        for q in FINS: fr.box(m, q - .14, q + .14, GROUND + .5, top + ph + .15, .5, rect("trim"), rect(wh, .4, 3, r), True)
+        for sd, a, b in ((fr, 0, W), (ba, 0, W)): sd.box(m, a, b, top - .1, top + .12, .16, rect("trim"), rect("trim"), True)
+        a, b, z0, z1, d = LEDGE; fr.box(m, a, b, z0, z1, d, rect("dark"), rect("trim"), True); [fr.box(m, q - .1, q + .1, z0 - .7, z0, d - .25, rect("steel"), rect("steel"), True) for q in (a + 1.2, (a + b) / 2 - 3.6, (a + b) / 2 + 3.6, b - 1.2)]   # the ledge the letters stand on, on brackets
+        fr.box(m, g1, W, GROUND - .32, GROUND + .42, 1.15, rect("dark"), rect("trim"), True)   # the canopy
+        up = Side((x0, yf), (x1, yf)); up.box(m, (g0 + g1) / 2 - .6, (g0 + g1) / 2 + .6, 3.3, 4.5, .5, rect("blade_parking"), rect("steel"), True)
+    else: fr.panel(m, LEDGE[0], LEDGE[1], LEDGE[2], LEDGE[3], rect("dark"), .3)
+    # the back: a door for those who park, a door for the staff, stairs, aircons
+    if near:
+        e = W / 2; ba.box(m, e - 2.6, e + 2.6, 3.15, 3.4, .3, rect("trim"), rect("trim"), True)
+        ba.panel(m, 6, 7, .08, 2.2, rect("door4"), .04); ba.panel(m, 40, 41, .08, 2.2, rect("door4"), .04)
+        for q in (3.4, 9.5, 35.5, 42.): ba.panel(m, q, q + A["wslide"]["w"], GROUND + 1.0, GROUND + 1.0 + A["wslide"]["h"], rect("wslide_lit"), .04); ba.panel(m, q, q + A["wslide"]["w"], GROUND + FLOOR + 1.0, GROUND + FLOOR + 1.0 + A["wslide"]["h"], rect("wslide_lit"), .04)
+    for q in (12.5, 14.5, 33., 45.3):
+        for z in (0, 1): mount("aircon", *ba.at(q, 0, .1)[:2], GROUND + FLOOR * z + 1.2, 180)
+    # the roof: a parapet, a stair head and machines behind the billboards
+    flat(m, x0, x1, yf, yb, top, "concrete", r)
+    for sd in (fr, ri, ba, le):
+        wall(sd, 0, sd.len, top, top + ph)
+        if near: q = Side((sd.at(sd.len, 0)[0], sd.at(sd.len, 0)[1]), sd.o); sd.panel(m, 0, sd.len, top + ph, top + ph + .001, rect("trim"), 0, -.15); q.panel(m, .15, q.len - .15, top, top + ph, rect(wh, 3, 1, r), .15)
+    block(m, -22, -18.6, yb - 4.4, yb - .6, top, top + 2.6, rect(wh, 3.4, 2.6, r), rect("concrete", 2.8, 3.5, r)); near and Side((-18.6, yb - 4.4), (-18.6, yb - .6)).panel(m, .8, 1.8, top + .02, top + 2.1, rect("door3"), .04)
+    if near:   # beams for the billboards to stand on
+        for x in (-15.7, 0, 15.7): [block(m, x + e * 3.6 - .2, x + e * 3.6 + .2, yf + .7, yf + 4.6, top, top + .5, rect('concrete', 3, .5, r), rect('concrete', 3, .4, r)) for e in (-1, 1)]
+    for x in (-9.4, -6.4, 6.4, 9.4): mount("hvac", x, yb - 2.2, top)
+    mount("water_tank", 20.2, yb - 1.6, top); mount("water_tank", 22.2, yb - 1.6, top); mount("antenna", -21, yb - 1.6, top + 2.6); mount("solar", 20.6, yb - 2, top); mount("solar", -13.4, yb - 2, top)
+    # light: under the canopy, up the fins, the screen on the street (pink with one message, red with the other), the way in, the back
+    for q in (8, 16.5, 24, 31.5, 40): mount("light_shop", x0 + q, yf - .4, 3.2)
+    for q in (1.4, 5.7, 10., 38., 42.3, 46.6): mount("light_white", x0 + q, yf - 1.7, GROUND + 2.2)
+    mount("light_neon_pink", -4.5, yf - 2.6, 8.); mount("light_neon_red", 6.5, yf - 2.6, 7.6)
+    mount("light_alley", x0 + (g0 + g1) / 2, 0, 2.6); mount("light_white", 0, yb + 1.6, 4.4); mount("light_white", 14, yb + 1.4, 5.2)
+    if mounts is not None:
+        for size, art, bx, by, up, turn in s["roofads"]: mounts.append(dict(kind=f"billboard_{size}_{art}", x=bx, y=round(yf + by, 2), z=round(top + up, 2), turn=turn))
+    return m
+
+
+def typed(text, font, fine):
+    """A word set in one of our fonts as a solid, one deep, lying in x and y from 0 to 1 wide: its points, its faces (points, which way they look: 1 front, -1 back, 0 side), how high it is."""
+    if (text, font, fine) not in _LET:
+        cu = bpy.data.curves.new("t", "FONT"); cu.body = text; cu.font = bpy.data.fonts.load(f"{HERE}/brands/fonts/{font}.ttf"); cu.extrude = .5; cu.resolution_u = 3 if fine else 1; cu.fill_mode = "BOTH"; cu.space_character = 1.12
+        ob = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(ob); me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); v = [tuple(p.co) for p in me.vertices]; x0 = min(p[0] for p in v); w = max(p[0] for p in v) - x0; y0 = min(p[1] for p in v)
+        _LET[text, font, fine] = [((x - x0) / w, (y - y0) / w, z) for x, y, z in v], [(tuple(p.vertices), round(p.normal[2])) for p in me.polygons], (max(p[1] for p in v) - y0) / w; bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
+    return _LET[text, font, fine]
+
+
+_LET = {}; LOGO = json.load(open(f"{HERE}/neon/logotype.json"))
+def letters(group, fine):
+    """A part of the Discovery lettering (trace_logo.py) as a solid, one deep, lying in x and y: its points, its faces (points, which way they look: 1 front, -1 back, 0 side)."""
+    if (group, fine) not in _LET:
+        cu = bpy.data.curves.new("t", "CURVE"); cu.dimensions = "2D"; cu.fill_mode = "BOTH"; cu.extrude = .5
+        for shape in LOGO[group][0 if fine else 1]:
+            for ring in shape: sp = cu.splines.new("POLY"); sp.points.add(len(ring) - 1); sp.use_cyclic_u = True; [setattr(q, "co", (x, y, 0, 1)) for q, (x, y) in zip(sp.points, ring)]
+        ob = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(ob); me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        _LET[group, fine] = [tuple(p.co) for p in me.vertices], [(tuple(p.vertices), round(p.normal[2])) for p in me.polygons]; bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
+    return _LET[group, fine]
+
+
+def neon(name, lod, mounts=None):
+    """What shines on Discovery: see above."""
+    m = Mesh(); k = name[-1]; near = lod < 2; W = DX1 - DX0; fr, gr, ba = Side((DX0, DYF), (DX1, DYF)), Side((DX0, DYF + 1), (DX1, DYF + 1)), Side((DX1, DYB), (DX0, DYB)); ri, le = Side((DX1, DYF), (DX1, DYB)), Side((DX0, DYB), (DX0, DYF)); top = DTOP + 1.
+    a, b, z0, z1, d = LEDGE; wide = b - a - 1.3; x = a + .65   # the lettering is as wide as the ledge: the name stands on it, the four words under it are on its face
+    def solid(group, base, out, deep, face, side):
+        vs, fs = letters(group, lod == 0); f, sd = nrect(face), nrect(side); cf, cs = [((f[0][0] + f[2][0]) / 2, (f[0][1] + f[2][1]) / 2)], [((sd[0][0] + sd[2][0]) / 2, (sd[0][1] + sd[2][1]) / 2)]
+        for idx, nz in fs:
+            if nz < 0 or lod == 2 and nz == 0: continue   # nobody sees their backs; from far away only their faces
+            q = [fr.at(x + vs[i][0] * wide, base + vs[i][1] * wide, out + vs[i][2] * deep) for i in idx]; uv = cf if nz else cs
+            for i in range(1, len(q) - 1):
+                u, v = [q[i][e] - q[0][e] for e in range(3)], [q[i + 1][e] - q[0][e] for e in range(3)]
+                if (u[1] * v[2] - u[2] * v[1]) ** 2 + (u[2] * v[0] - u[0] * v[2]) ** 2 + (u[0] * v[1] - u[1] * v[0]) ** 2 > 1e-9: m.tri(q[0], q[i], q[i + 1], uv * 3)   # slivers left by the tracing are dropped
+    low = min(p[1] for s in LOGO["l0"][0] for p in s[0]); tall = max(p[1] for s in LOGO["l0"][0] for p in s[0]) - low; zw = (z0 + z1) / 2 - (low + tall / 2) * wide
+    if k in RUN: solid(f"l{RUN.index(k)}", zw, d + .09, .16, "facered", "sidered"); return m   # one letter of the marquee
+    if k in "PQ":   # every other bulb along its upper and lower edge
+        ub = nrect("bulbs"); du = (ub[1][0] - ub[0][0]) * 32 / 1400; n = round((b - a) / .36) if near else 12; s = (b - a) / n; o = "PQ".index(k)
+        for q in range(n):
+            if q % 2 != o: continue
+            uv = [(ub[0][0] + du * o, ub[0][1]), (ub[0][0] + du * (o + 1), ub[0][1]), (ub[0][0] + du * (o + 1), ub[2][1]), (ub[0][0] + du * o, ub[2][1])]; w = min(s, .3) if near else s
+            for z in (z0 + .05, z1 - .23): fr.panel(m, a + s * q + (s - w) / 2, a + s * q + (s + w) / 2, z, z + .18, uv, d + .03)
+        return m
+    solid("disco", z1 + .12, .75, .5, "facepink", "sidepink"); solid("very", z1 + .12, .75, .5, "facevery", "sidevery")   # a shade apart, so that both words in the name can be read
+    if near: [fr.box(m, x + wide * e - .06, x + wide * e + .06, z1, z1 + .14, .9, nrect("sidepink"), nrect("sidepink")) for e in (.03, .2, .36, .52, .68, .84, .97)]   # the rail they stand on
+    pink, red = nrect("pink"), nrect("red"); side = lambda uv: [uv[1], uv[2], uv[3], uv[0]]   # a tube lying down
+    c = DOOR; w = 3.3 * 1400 / 722; gr.panel(m, c - w / 2, c + w / 2, .08, 3.38, nrect("door"), .06)
+    for j, (p, q) in enumerate(zip(POSTS, POSTS[1:])):   # glass between the posts, posters beside the door
+        mid = (p + q + .4) / 2
+        if abs(mid - c) < w / 2 + 2.6: continue
+        gr.panel(m, mid - 1.35, mid + 1.35, .5, 3.3, nrect("glass"), .05)
+    if near:
+        for e, uv in ((c - w / 2 - 1., "post1"), (c + w / 2 + 1., "post2")): gr.panel(m, e - .7, e + .7, .9, .9 + 1.4 * 400 / 268, nrect(uv), .07)
+    ub = nrect("bulbs"); L = W - GATE[1]; n = 3 if lod == 0 else 1; [fr.panel(m, GATE[1] + L * q / n, GATE[1] + L * (q + 1) / n, z, z + .3, ub, 1.17 if near else .2) for q in range(n) for z in ((GROUND - .28, GROUND + .1) if near else (GROUND,))]
+    if near: y0, y1 = DYF - 1.1, DYF + .9; n = 6 if lod == 0 else 2; [m.quad((DX0 + GATE[1] + L * q / n, y0, GROUND - .34), (DX0 + GATE[1] + L * q / n, y1, GROUND - .34), (DX0 + GATE[1] + L * (q + 1) / n, y1, GROUND - .34), (DX0 + GATE[1] + L * (q + 1) / n, y0, GROUND - .34), nrect("wash")) for q in range(n)]   # its underside is lit
+    F = sorted(FINS)   # the white wall between the fins, lit from below, and a tube down every fin, pink and red by turns
+    for p, q in [(0., F[0]), *zip(F, F[1:]), (F[-1], W)]:
+        p, q = (max(0, p - .02), min(W, q + .02)); lo = GROUND + (.42 if near and p > GATE[1] - 1.8 else 0); fr.panel(m, p, q, lo, top, nrect("wash"), .03)
+    for j, q in enumerate(F):
+        uv = red if j % 2 else pink
+        if near: fr.box(m, q - .07, q + .07, GROUND + .7, top + .4, .58, uv, uv)
+        else: fr.panel(m, q - .1, q + .1, GROUND + .5, top + .4, uv, .5)
+    for sd, uv in ((ri, pink), (le, pink), (ba, red)):   # one line round the edge of the roof
+        if near: sd.box(m, .1, sd.len - .1, top - .16, top - .04, .1, side(uv), side(uv), True)
+    if near:   # the back door, and KTV down the corner over the street
+        e = W / 2; w2 = 2.7 * 1400 / 722; ba.panel(m, e - w2 / 2, e + w2 / 2, .08, 2.78, nrect("door"), .05); ba.panel(m, e - w2 / 2 - 2, e - w2 / 2 - .6, .8, .8 + 1.4 * 400 / 268, nrect("post2"), .05); ba.box(m, e - 2.6, e + 2.6, 3.2, 3.34, .36, side(pink), side(pink), True)
+        for q in (12.2, 16.6, 30., 38.): ba.panel(m, q, q + 1.6, 3.9, 9.6, nrect("wash"), .03)
+        o0, o1, z0, z1 = .15, 1.4, 5.2, 5.2 + 1.25 * 400 / 150; x = DX1 - .28; y0, y1 = DYF - o1, DYF - o0; uv = nrect("ktv"); m.quad((x + .14, y0, z0), (x + .14, y1, z0), (x + .14, y1, z1), (x + .14, y0, z1), uv); m.quad((x - .14, y1, z0), (x - .14, y0, z0), (x - .14, y0, z1), (x - .14, y1, z1), uv); t = side(red); m.quad((x - .14, y0, z0), (x + .14, y0, z0), (x + .14, y0, z1), (x - .14, y0, z1), red); m.quad((x - .14, y1, z1), (x - .14, y0, z1), (x + .14, y0, z1), (x + .14, y1, z1), t); m.quad((x - .14, y0, z0), (x - .14, y1, z0), (x + .14, y1, z0), (x + .14, y0, z0), t)
+    return m
+
+
+
+# ── Fernando's ──
+# The supermarket of the set, the second unique building: six cells wide on a lot of six by six. From the street: a lane and one row of cars (the game's own bays, on ground the mod lays),
+# a covered walk, the shop, and behind it a loading dock open to the back of the lot. Nothing leads round the building: whoever places it has to give the dock an alley.
+# Large billboards stand in a row along the whole front of the roof. The sign is Jon's (trace_sign.py), solid and lit, on the sheet of Discovery.
+B("KLYMart02", 6, 6, 2, "f_white", [], top="deck", solo="fernandos", unique=True, ads=[], set=0., short=0., tall=1., skew=0., bow=0., bay=0.)
+P["KLYMart02"]["roofads"] = [("large", "any", x, 1.9, 0, 0) for x in (-19.1, -9.55, 0, 9.55, 19.1)]
+X["KLYMart02N"] = dict(w=6, d=6, sheet="KLYNeon"); FSIGN = json.load(open(f"{HERE}/neon/fernandos.json"))
+FX0, FX1, FYF, FYB, FTOP, FWALK = -23.98, 23.98, -9., 15., 8.4, 2.3   # the shop: its walls, how high, how wide the covered walk in front
+FCOLS = [-23.7 + 47.4 * k / 8 for k in range(9)]; FDOCK = (-15., 15., 2.6, 1.2)   # the posts of the walk; the dock: from, to, how deep, how high
+
+
+def fernandos(name, lod, mounts=None):
+    s = P[name]; m = Mesh(); r = random.Random("fernando"); near = lod < 2; x0, x1, yf, yb, top = FX0, FX1, FYF, FYB, FTOP; W = x1 - x0; wh = "f_white"; blue = "navy"
+    mount = lambda k, x, y, z, turn=0: mounts.append(dict(kind=k, x=round(x, 2), y=round(y, 2), z=round(z, 2), turn=turn)) if mounts is not None else None
+    fr, ri, ba, le = Side((x0, yf), (x1, yf)), Side((x1, yf), (x1, yb)), Side((x1, yb), (x0, yb)), Side((x0, yb), (x0, yf))
+    def wall(sd, a, b, z0, z1, mat=wh, o=0.):
+        n = max(1, round((b - a) / 5)) if lod == 0 else 1; [sd.panel(m, a + (b - a) * q / n, a + (b - a) * (q + 1) / n, z0, z1, rect(mat, (b - a) / n, z1 - z0, r), o) for q in range(n)]
+    if near: flat(m, -24, 24, yf - FWALK - .2, 24, .06, "concrete", r); Side((-24, yf - FWALK - .2), (24, yf - FWALK - .2)).panel(m, 0, 48, -.5, .06, rect("concrete", 3, .5, r)); Side((24, 24), (-24, 24)).panel(m, 0, 48, -.5, .06, rect("concrete", 3, .5, r))
+    else: m.quad((-24, yf - FWALK, .06), (24, yf - FWALK, .06), (24, 24, .06), (-24, 24, .06), rect("concrete"))
+    cz = 3.7   # the underside of the canopy
+    # the front: glass from post to post, the doors in the middle, a white band above for the sign
+    wall(fr, 0, W, -.3, .25, blue); wall(fr, 0, W, cz, top)
+    n = 8; bw = W / n
+    for q in range(n):
+        a = bw * q + .35; b = bw * (q + 1) - .35; uv = rect("shop_convenience"); uv = [uv[1], uv[0], uv[3], uv[2]] if q % 2 else uv
+        if q in (3, 4): fr.panel(m, a, b, .25, cz, rect("dark"), -.02); near and [fr.panel(m, a + .5 + 2.3 * k, a + .5 + 2.3 * k + 1.9, .25, 2.9, rect("door4") if False else rect("shop_fastfood", 1.9, 2.6, random.Random(k + q)), .0) for k in range(2)]
+        else: fr.panel(m, a, b, .25, 3.35, uv); fr.panel(m, a, b, 3.35, cz, rect(blue))
+        if near: fr.box(m, bw * q - .35, bw * q + .35, .25, cz, .12, rect(wh, .7, 3, r), rect(wh, .3, 3, r))
+    if near: fr.box(m, W - .35, W, .25, cz, .12, rect(wh, .7, 3, r), rect(wh, .3, 3, r))
+    wall(fr, 0, W, cz, cz + .02)
+    # the covered walk: a flat canopy on posts, blue along its edge, lamps under it
+    y0 = yf - FWALK
+    if near:
+        m.quad((x0, y0, cz), (x0, yf, cz), (x1, yf, cz), (x1, y0, cz), rect("soffit")); m.quad((x0, y0, cz + .45), (x1, y0, cz + .45), (x1, yf, cz + .45), (x0, yf, cz + .45), rect("concrete", 3, 2, r))
+        Side((x0, y0), (x1, y0)).panel(m, 0, W, cz, cz + .45, rect(blue)); Side((x1, y0), (x1, yf)).panel(m, 0, FWALK, cz, cz + .45, rect(blue)); Side((x0, yf), (x0, y0)).panel(m, 0, FWALK, cz, cz + .45, rect(blue))
+        for x in FCOLS: block(m, x - .16, x + .16, y0 + .1, y0 + .42, .06, cz, rect(wh, .3, 3, r))
+        for q in range(n): cx = x0 + bw * (q + .5); block(m, cx - .9, cx + .9, yf - 1.3, yf - 1.2, cz - .1, cz - .02, rect("lamp")); m.quad((cx - .9, yf - 1.3, cz - .1), (cx - .9, yf - 1.2, cz - .1), (cx + .9, yf - 1.2, cz - .1), (cx + .9, yf - 1.3, cz - .1), rect("lamp"))
+        for cx in (-9.5, 9.5):   # trolleys wait in two pens
+            for yy in (y0 + .5, y0 + 1.6): two = both_sides(m, (cx - 1.6, yy, .9), (cx + 1.6, yy, .9), (cx + 1.6, yy, .98), (cx - 1.6, yy, .98), rect("steel")); [block(m, cx + e * 1.6 - .03, cx + e * 1.6 + .03, yy - .03, yy + .03, .06, .95, rect("steel")) for e in (-1, 1)]
+        for x in (-18., -6., 6., 18.):   # lamp posts at the edge of the walk, an arm out over the cars
+            block(m, x - .08, x + .08, y0 - .18, y0 - .02, .06, 7.2, rect("steel")); block(m, x - .12, x + .12, y0 - 2.4, y0 - .1, 7.1, 7.22, rect("steel")); block(m, x - .22, x + .22, y0 - 2.6, y0 - 1.7, 7.0, 7.1, rect("lamp")); m.quad((x - .22, y0 - 2.6, 7.), (x - .22, y0 - 1.7, 7.), (x + .22, y0 - 1.7, 7.), (x + .22, y0 - 2.6, 7.), rect("lamp"))
+    else: Side((x0, y0), (x1, y0)).panel(m, 0, W, cz, cz + .45, rect(blue)); m.quad((x0, y0, cz + .45), (x1, y0, cz + .45), (x1, yf, cz + .45), (x0, yf, cz + .45), rect("concrete"))
+    for x in (-18., -6., 6., 18.): mount("light_white", x, y0 - 2.2, 6.6)
+    if near:
+        for z in (cz + .75, cz + 1.0, top - .5): fr.box(m, 0, W, z, z + .12, .08, rect(blue), rect(blue), True)   # blue lines along the white band
+        fr.box(m, 0, W, top + .65, top + .9, .12, rect(blue), rect(blue), True)
+    # the sides and the back
+    for sd in (ri, le): wall(sd, 0, sd.len, -.3, 4.2, "concrete"); wall(sd, 0, sd.len, 4.2, top)
+    d0, d1, dd, dh = FDOCK
+    wall(ba, 0, W, -.3, 4.2, "block"); wall(ba, 0, W, 4.2, top, "concrete")
+    block(m, d0, d1, yb, yb + dd, -.3, dh, rect("concrete", 4, 1.2, r), rect("concrete", 4, 2.6, r), faces="rbl")   # the dock, as high as the floor of a truck
+    for k in range(4): a = W / 2 - 13.4 + 7.1 * k; ba.panel(m, a, a + 4.2, dh, dh + 2.9, rect(("shut_grey", "shut_blue", "shut_grey", "shut_green")[k]), .04); near and [ba.box(m, a + e, a + e + .25, dh - .5, dh - .1, dd + .12, rect("dark"), rect("dark"), True) for e in (.3, 3.65)]
+    if near:
+        m.quad((d0 - .6, yb, dh + 3.5), (d0 - .6, yb + dd + .8, dh + 3.2), (d1 + .6, yb + dd + .8, dh + 3.2), (d1 + .6, yb, dh + 3.5), rect("iron_grey", 4, 3, r)); m.quad((d0 - .6, yb + dd + .8, dh + 3.17), (d0 - .6, yb, dh + 3.47), (d1 + .6, yb, dh + 3.47), (d1 + .6, yb + dd + .8, dh + 3.17), rect("dark"))
+        for x in (d0 - .3, 0, d1 + .3): block(m, x - .06, x + .06, yb + dd + .6, yb + dd + .72, .06, dh + 3.2, rect("steel"))
+        for e, x in ((1, d1), (-1, d0)): [block(m, x + e * .32 * k - (.32 if e < 0 else 0), x + e * .32 * k + (.32 if e > 0 else 0), yb + .3, yb + 1.5, -.3, dh - .24 * (k + 1), rect("concrete", .3, 1, r), rect("concrete", .3, 1.2, r)) for k in range(4)]   # steps at both ends
+        ba.panel(m, 3, 4, .08, 2.2, rect("door4"), .04); ba.panel(m, W - 4.2, W - 3.2, .08, 2.2, rect("door3"), .04)
+        for a, b in (((-24, yb), (-24, 24)), ((24, 24), (24, yb))): sd = Side(a, b); [sd.panel(m, 0, sd.len, -.3, 2.2, rect("block", 4, 2.2, r), o) for o in (0,)]; Side(b, a).panel(m, 0, sd.len, -.3, 2.2, rect("block", 4, 2.2, r), .14)   # walls to the neighbours; the back stays open
+    mount("dumpster", -21, yb + 2.2, .06, 90); mount("dumpster", -21, yb + 5, .06, 90); mount("trash_bags", 21.5, yb + 1.6, .06); mount("junk_pile", 21, yb + 5.5, .06)
+    for x in (-9, 9): mount("light_alley", x, yb + dd + 1.2, 4.2)
+    for q in (.8, 3.2): [mount("aircon", *ba.at(W / 2 + e * (19.5 + q), 0, .1)[:2], 5.4, 180) for e in (-1, 1)]
+    # the roof: a low wall round it, machines at the back, the billboards along the front
+    flat(m, x0, x1, yf, yb, top, "concrete", r)
+    for sd in (fr, ri, ba, le):
+        wall(sd, 0, sd.len, top, top + .9, wh if sd is fr else "concrete")
+        if near: q = Side((sd.at(sd.len, 0)[0], sd.at(sd.len, 0)[1]), sd.o); sd.panel(m, 0, sd.len, top + .9, top + .901, rect("trim"), 0, -.15); q.panel(m, .15, q.len - .15, top, top + .9, rect("concrete", 3, 1, r), .15)
+    block(m, 18, 21.4, yb - 4.6, yb - .8, top, top + 2.6, rect(wh, 3, 2.6, r), rect("concrete", 2.8, 3.5, r))
+    for x in (-18, -12, -6, 0, 6, 12): mount("hvac", x, yb - 4, top)
+    mount("water_tank", -21.5, yb - 2, top); mount("water_tank", -21.5, yb - 4.2, top); mount("antenna", 19.7, yb - 2.7, top + 2.6); [mount("solar", x, 3, top) for x in (-15, -5, 5, 15)]
+    for q in range(n): mount("light_shop", x0 + bw * (q + .5), yf - 1.2, cz - .5)
+    for x in (-8, 0, 8): mount("light_white", x, yf - 2.6, 6.4)
+    if mounts is not None:
+        for size, art, bx, by, up, turn in s["roofads"]: mounts.append(dict(kind=f"billboard_{size}_{art}", x=bx, y=round(yf + by, 2), z=round(top + up, 2), turn=turn))
+    return m
+
+
+def layer(k, fine):
+    """One level of Fernando's sign as a solid, one deep, lying in x and y: its points, its faces (points, which way they look)."""
+    if ("f", k, fine) not in _LET:
+        cu = bpy.data.curves.new("t", "CURVE"); cu.dimensions = "2D"; cu.fill_mode = "BOTH"; cu.extrude = .5
+        for shape in FSIGN["levels"][k][0 if fine else 1]:
+            for ring in shape: sp = cu.splines.new("POLY"); sp.points.add(len(ring) - 1); sp.use_cyclic_u = True; [setattr(q, "co", (x, y, 0, 1)) for q, (x, y) in zip(sp.points, ring)]
+        ob = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(ob); me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        _LET["f", k, fine] = [tuple(p.co) for p in me.vertices], [(tuple(p.vertices), round(p.normal[2])) for p in me.polygons]; bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
+    return _LET["f", k, fine]
+
+
+def fernandos_neon(name, lod, mounts=None):
+    """The sign: a navy plate, a white one on it, the blue letters on that, each standing out further."""
+    m = Mesh(); fr = Side((FX0, FYF), (FX1, FYF)); wide = 20.5; x = (FX1 - FX0 - wide) / 2; base = 3.7 + .45 + (FTOP - 4.15 - FSIGN["high"] * wide) / 2 + .1
+    for k, (face, side, out) in enumerate((("fnavy", "fside", .22), ("fwhite", "fwhite", .5), ("fblue", "fside", .85))):
+        vs, fs = layer(k, lod == 0); mid = lambda n: [((nrect(n)[0][0] + nrect(n)[2][0]) / 2, (nrect(n)[0][1] + nrect(n)[2][1]) / 2)]; cf, cs = mid(face), mid(side); back = (0, .2, .48)[k]
+        for idx, nz in fs:
+            if nz < 0 or lod == 2 and nz == 0: continue
+            q = [fr.at(x + vs[i][0] * wide, base + vs[i][1] * wide, back + (vs[i][2] + .5) * (out - back)) for i in idx]
+            for i in range(1, len(q) - 1):
+                u, v = [q[i][e] - q[0][e] for e in range(3)], [q[i + 1][e] - q[0][e] for e in range(3)]
+                if (u[1] * v[2] - u[2] * v[1]) ** 2 + (u[2] * v[0] - u[0] * v[2]) ** 2 + (u[0] * v[1] - u[1] * v[0]) ** 2 > 1e-9: m.tri(q[0], q[i], q[i + 1], (cf if nz else cs) * 3)
+    return m
+
+
+
+
+SOLO = dict(discovery=discovery, fernandos=fernandos); NEON = dict(KLYMart02=fernandos_neon); SHEETS = ("atlas/KLYAtlas", "neon/KLYNeon")
+
+Y["KLYLikod39"] = dict(w=6, d=2, kind="cars", seed=7353)   # belongs to Discovery
+
+
 G = {"KLYDaan01R": dict(w=1, d=2), "KLYDaan01L": dict(w=1, d=2)}
 
 
 def to_object(m, name, scale=100):
+    look = X.get(name.split("_")[0], {}).get("sheet", "KLYAtlas")
     me = bpy.data.meshes.new(name); me.from_pydata([(x * scale, y * scale, z * scale) for x, y, z in m.v], [], m.f); layer = me.uv_layers.new(name="UVMap")
     for i, uv in enumerate(m.uv): layer.data[i].uv = uv
-    me.materials.append(bpy.data.materials.get("KLYAtlas") or bpy.data.materials.new("KLYAtlas")); me.update(); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
+    me.materials.append(bpy.data.materials.get(look) or bpy.data.materials.new(look)); me.update(); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
 
 
 def main(out):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.unit_settings.scale_length = .01; report = []; every = {}
-    for name, s in [*P.items(), *Y.items(), *G.items()]:
-        file = f"{name}_{s['w']}x{s['d']}"; os.makedirs(f"{out}/{file}", exist_ok=True); counts = []; mounts = []
+    for name, s in [*P.items(), *Y.items(), *G.items(), *X.items()]:
+        look = s.get("sheet", "KLYAtlas") if name in X else "KLYAtlas"; file = f"{name}_{s['w']}x{s['d']}"; os.makedirs(f"{out}/{file}", exist_ok=True); counts = []; mounts = []
         for lod in range(3):
-            m = (building if name in P else backyard if name in Y else gap)(name, lod, mounts if lod == 0 else None); o = to_object(m, file + (f"_LOD{lod}" if lod else "")); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+            m = (building if name in P else backyard if name in Y else NEON.get(name[:-1], neon) if name in X else gap)(name, lod, mounts if lod == 0 else None); o = to_object(m, file + (f"_LOD{lod}" if lod else "")); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
             bpy.ops.export_scene.fbx(filepath=f"{out}/{file}/{o.name}.fbx", use_selection=True, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", object_types={"MESH"}, use_triangles=True, mesh_smooth_type="FACE", use_tspace=False, bake_anim=False, path_mode="STRIP")
             counts.append(m.tris); size = [round(max(p[k] for p in m.v) - min(p[k] for p in m.v), 1) for k in range(3)] if lod == 0 else size; bpy.data.objects.remove(o)
-        json.dump({"sharedAssets": {f"*{{Model}}/_{k}Map": f"../KLYAtlas/KLYAtlas_{f}.png" for k, f in (("BaseColor", "BaseColor"), ("Normal", "Normal"), ("Mask", "MaskMap"))} | {"*{Model}/_Emissive": "../KLYAtlas/KLYAtlas_Emissive.png"}}, open(f"{out}/{file}/settings.json", "w"), indent=2); every[file] = mounts
+        json.dump({"sharedAssets": {f"*{{Model}}/_{k}Map": f"../{look}/{look}_{f}.png" for k, f in (("BaseColor", "BaseColor"), ("Normal", "Normal"), ("Mask", "MaskMap"))} | {"*{Model}/_Emissive": f"../{look}/{look}_Emissive.png"}}, open(f"{out}/{file}/settings.json", "w"), indent=2); every[file] = mounts
         report.append(dict(name=file, floors=s.get("floors", 0), lod0=counts[0], lod1=counts[1], lod2=counts[2], size=size, mounts=len(mounts))); print("%-20s %d fl  %5d %5d %4d  %s  %d mounts" % (file, s.get("floors", 0), *counts, size, len(mounts)))
-    os.makedirs(f"{out}/KLYAtlas", exist_ok=True); [shutil.copy(f"{HERE}/atlas/KLYAtlas_{t}.png", f"{out}/KLYAtlas/") for t in ("BaseColor", "Normal", "MaskMap", "Emissive")]; json.dump(report, open(f"{out}/../docs/triangles.json", "w"), indent=1); json.dump(every, open(f"{out}/../docs/mounts.json", "w"), indent=1)
+    os.makedirs(f"{out}/KLYAtlas", exist_ok=True); [os.makedirs(f"{out}/{a.split('/')[1]}", exist_ok=True) for a in SHEETS]; [shutil.copy(f"{HERE}/{a}_{t}.png", f"{out}/{a.split('/')[1]}/") for t in ("BaseColor", "Normal", "MaskMap", "Emissive") for a in SHEETS]; json.dump(report, open(f"{out}/../docs/triangles.json", "w"), indent=1); json.dump(every, open(f"{out}/../docs/mounts.json", "w"), indent=1)
 
 
 if __name__ == "__main__": main(os.path.abspath(sys.argv[1]))

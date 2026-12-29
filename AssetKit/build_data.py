@@ -42,6 +42,7 @@ NAMES = {
     "KLYEskina02L": ("Don Tasyo Building",),
     "KLYEskina03R": ("Eskina Offices",),
     "KLYEskina03L": ("Eskina Offices",),
+    "KLYDisko03": ("Discovery", True), "KLYMart02": ("Fernando's",),
     "KLYHardware02": ("Kalye Hardware, Balikan Travel",),
     "KLYHardware03": ("Kalye Hardware, Ordinary Security",),
     "KLYHardware04": ("Kalye Hardware, Average Training",),
@@ -55,6 +56,7 @@ NAMES = {
     "KLYHardware07": ("Kalye Hardware, Ang Dating Doon",),
     "KLYBodega07": ("Kalye Bodega, Unity Ministries",),
 }
+LATE = set()   # added after 0.5.2: they go to the end of the list, so that every older building keeps its place in it, and with that its plants and wrecks
 WHOLE = {"KLYLuma01": "KLYLikod38"}   # these come with a back of their own, five cells deep, and never without
 BACK = {"court": "galleries, staff rooms and kitchens around a yard", "cars": "parking at the back", "wall": "walled backyard", "wing": "extension at the back", "row": "rental rooms at the back", "steps": "shacks at the back", "bits": "lean-tos at the back"}
 # The game would rather build whatever holds the most homes on its width, over and over. So every front holds the same per cell of width, counting the
@@ -91,7 +93,7 @@ def in_frame(q, b):
     """Would this stand in the way of the billboard b?"""
     if b["kind"].startswith("billboard_wall"): return abs(q["x"] - b["x"]) < 6.8 and abs(q["z"] - b["z"]) < 4.3 and -2.8 < q["y"] - b["y"] < 2.2   # aircons, plants and lights behind a board on the front
     hw, front, back = {"large": (4.7, 2.0, 2.9), "huge": (6.7, 1.85, 3.5), "tall": (7.6, 5.0, 3.5)}[b["kind"].split("_")[1]]; t = math.radians(b["turn"]); dx, dy = q["x"] - b["x"], q["y"] - b["y"]; u, v = dx * math.cos(t) + dy * math.sin(t), -dx * math.sin(t) + dy * math.cos(t); more = {"hvac": 1.3, "solar": 1.9, "water_tank": .9}.get(q["kind"], .3)
-    return q["z"] > b["z"] - 1.5 and abs(u) < hw + more and -front - .3 < v < back + more
+    return q["z"] > b["z"] - (2 if more > .3 else 1.5) and abs(u) < hw + more and -front - .3 < v < back + more
 
 
 def places(file, ads=False):
@@ -111,7 +113,8 @@ def parking(w, x, kind):
 def main():
     out = []; more = []; turn = {}
     for n, s in K.P.items():
-        w, d = s["w"], s["d"]; mesh = f"{n}_{w}x{d}"; name, *club = NAMES[n]; base = dict(id=mesh, mesh=mesh, w=w, d=d, name=name, floors=s["floors"], homes=HOMES(w, d), club=bool(club), corner={"r": "right", "l": "left"}.get(s.get("corner"), "")); out.append(dict(base, mounts=places(mesh)))
+        if s.get("unique"): continue   # see the end
+        w, d = s["w"], s["d"]; mesh = f"{n}_{w}x{d}"; name, *club = NAMES[n]; base = dict(id=mesh, mesh=mesh, w=w, d=d, name=name, floors=s["floors"], homes=HOMES(w, d), club=bool(club), corner={"r": "right", "l": "left"}.get(s.get("corner"), ""), **({"signs": [[f"{x}_{w}x{d}", None] for x in s["signs"]]} if "signs" in s else {})); out.append(dict(base, mounts=places(mesh)))
         if n in WHOLE: y = WHOLE[n]; dd = K.Y[y]["d"]; out[-1]["part"] = True; more.append(dict(base, id=f"{n}_{w}x{d + dd}", d=d + dd, homes=HOMES(w, d + dd), yard=f"{y}_{w}x{dd}", back=BACK["court"])); continue
         if "drive" in s: out[-1]["part"] = True; continue   # a driveway has to lead to the parking, see below
         if "corner" in s: continue
@@ -123,7 +126,7 @@ def main():
     lots = {w: [y for y, q in K.Y.items() if q["kind"] == "cars" and q["w"] == w] for w in (2, 3)}; k = 0
     for i, (n, s) in enumerate(K.P.items()):
         w, d = s["w"], s["d"]; mesh = f"{n}_{w}x{d}"; name, *club = NAMES[n]
-        if n in WHOLE: continue
+        if n in WHOLE or s.get("unique"): continue
         if "drive" in s: x = next(q["x"] for q in M[mesh] if q["kind"] == "drive"); wide, gap = w, {}   # through the ground floor
         elif d == 2 and w < 3 and "corner" not in s and "lean" not in s and i % 3 == 0: k += 1; side = 1 if k % 2 else -1; wide = w + 1; x = side * (wide * 4 - 4.); gap = dict(dx=-side * 4., slab="KLYDaan01R_1x2" if side > 0 else "KLYDaan01L_1x2", slabx=x)   # past it
         else: continue
@@ -138,10 +141,21 @@ def main():
     for q in out + more:
         if q.get("part") or not any(m["kind"].startswith("billboard_") for m in M[q["mesh"]]): continue
         q2 = {k: v for k, v in q.items() if k != "mounts"}; q2.update(id=q["id"] + "_ad", plain=q["id"]); q["mesh"] in seen or q2.update(admounts=places(q["mesh"], True)); seen.add(q["mesh"]); twins.append(q2)
+    # The unique buildings are not for the zone: placed by hand, one of each to a city, their billboards always up. Last, so that nothing else changes its place in the list.
+    n, s = "KLYDisko03", K.P["KLYDisko03"]; mesh = f"{n}_6x2"; x = next(q["x"] for q in M[mesh] if q["kind"] == "drive")
+    unique = [dict(id=f"{n}_6x4", mesh=mesh, w=6, d=4, name=NAMES[n][0], floors=s["floors"], homes=10, club=True, corner="", unique=True, icon="Discovery.png", yard="KLYLikod39_6x2",
+                   about="Disco, KTV, parking at the back. A white palace in pink neon with three billboards on its roof, from the days when Sta. Mesa stayed up all night. Some like it hot.",
+                   signs=[[f"{n}{k}_6x2", turn] for k, turn in (("N", None), *((c, f"run{i}of{len(K.RUN)}") for i, c in enumerate(K.RUN)), ("P", "bulb0"), ("Q", "bulb1"))], parking=parking(6, round(x, 2), "under"), mounts=places(mesh, True))]
+    # Fernando's: one row of cars in front, across a lane along the street; y runs to the back, 0 in the middle of the lot, which is 48 m deep.
+    # "dock": where lorries with goods are sent. The game ties that point to the nearest road, which is the alley behind if there is one, and otherwise the street in front.
+    n = "KLYMart02"; mesh = f"{n}_6x6"; row = [round(-21.75 + 2.9 * k, 2) for k in range(16)]; lane = -20.4
+    cars = dict(way="front", x=0, foot=23.5, dock=[0, round(K.FYB + K.FDOCK[2] + 3.4, 2)], ground=[-24 + .3, round(K.FYF - K.FWALK - .1, 2)], slots=[[x, -14.1, 180] for x in row if abs(x) > 3], paths=[[0, -22.5, 0, lane, 0, 1], [0, lane, row[0], lane, 1, 2], [0, lane, row[-1], lane, 1, 3]])
+    unique.append(dict(id=mesh, mesh=mesh, w=6, d=6, name=NAMES[n][0], floors=2, homes=4, club=False, corner="", unique=True, icon="Fernandos.png", about="The supermarket everybody's mother went to on Saturdays: a row of parking in front, billboards along the roof, and a loading dock at the back that wants an alley behind it.",
+                       signs=[[f"{n}N_6x6", None]], parking=cars, mounts=places(mesh, True)))
     line = lambda q: "\n " + json.dumps(q, ensure_ascii=False)
-    open(f"{ROOT}/Mod/Data/buildings.json", "w", encoding="utf-8").write("[" + ",".join(map(line, out + more + twins)) + "\n]\n")
+    open(f"{ROOT}/Mod/Data/buildings.json", "w", encoding="utf-8").write("[" + ",".join(map(line, [q for q in out + more if q["mesh"] not in LATE] + twins + [q for q in out + more if q["mesh"] in LATE] + unique)) + "\n]\n")
     open(f"{ROOT}/Mod/Data/yards.json", "w", encoding="utf-8").write("{" + ",".join(f'\n "{y}_{q["w"]}x{q["d"]}": ' + json.dumps(dict(kind=q["kind"], mounts=places(f"{y}_{q['w']}x{q['d']}"))) for y, q in [*K.Y.items(), *((g, dict(q, kind="gap")) for g, q in K.G.items())]) + "\n}\n")
-    kinds = [K.Y[q["yard"].split("_")[0]]["kind"] for q in more]; print(len(twins), "with billboards,", len(out), "buildings,", len(more), "with a backyard:", {k: kinds.count(k) for k in BACK}, "| unused yards", sorted({f"{y}_{q['w']}x{q['d']}" for y, q in K.Y.items()} - {q["yard"] for q in more}))
+    kinds = [K.Y[q["yard"].split("_")[0]]["kind"] for q in more]; print(len(twins), "with billboards,", len(out), "buildings,", len(more), "with a backyard:", {k: kinds.count(k) for k in BACK}, "| unused yards", sorted({f"{y}_{q['w']}x{q['d']}" for y, q in K.Y.items()} - {q["yard"] for q in more + unique if "yard" in q}))
 
 
 if __name__ == "__main__": main()
