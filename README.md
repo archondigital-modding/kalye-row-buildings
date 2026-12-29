@@ -3,6 +3,8 @@
 Manila street frontage for Cities: Skylines II: concrete row buildings of three to seven floors, shops below and homes above, some of them half warehouse.
 They stand on their own. Place them along the street first, then let a settlement such as [Eskinita](https://github.com/archondigital-modding/eskinita) grow behind them.
 
+**Version 0.5.3-beta** for Cities: Skylines II 1.7. [SECURITY.md](SECURITY.md) says what the mod can and cannot do.
+
 ![At night](docs/night-street.jpg)
 ![Clubs at night](docs/night-clubs.jpg)
 ![KTV bars at night](docs/night-ktv.jpg)
@@ -89,6 +91,18 @@ They stand on their own. Place them along the street first, then let a settlemen
 | `KLYLikod01` to `38` | backyards, see below | | | 56 to 5,530 near |
 
 The numbers at the end of a name are the lot in 8 m cells, width x depth. All 66 buildings and 38 backyards share one 4096 texture, `KLYAtlas`. For a quarter of the texture memory, replace the four files in `Assets/KLYAtlas` with those in `KLYAtlas-2048` before importing.
+
+## Three to place by hand
+
+They are in the menu with the signature buildings, one of each to a city, and do not grow in the zone.
+
+| Building | Lot | What it is |
+|---|---|---|
+| **Discovery** | 6x4 | A disco and KTV from the eighties: its name in lights, "Some like it hot" running below it, three huge billboards on the roof, parking at the back and a garage for 200 cars |
+| **Fernando's** | 6x6 | The neighbourhood supermarket: a row of parking in front, large billboards along the roof, and a loading dock at the back. Lay an alley behind it and the trucks use it |
+| **Club Nouveau** | 3x3 | An art deco club in mint and cream, with its name up the spire. The model was made with Meshy and is used as exported: see `Meshy/` |
+
+The pictures above were made before the models of version 0.5.3 and do not show these three.
 
 ## Beside an Eskinita settlement
 
@@ -188,11 +202,17 @@ The mod in `Mod/` adds a zone called **Kalye** beside the game's own mixed housi
 
 The numbers are at the top of `Mod/StreetSystem.cs`. The zone is copied from the game's own mixed zone when the game starts, so nothing else has to be installed.
 
-## Install for testing
+## Install
 
-1. Close the game. Import the folders in `Assets/` with the asset editor, `KLYAtlas` beside them. They become meshes; the mod makes the buildings out of them.
+**From Paradox Mods:** mod number 175252. The page is private while it is being checked; see `docs/publish/MOD-PAGE.md`.
+
+**By hand, for testing:**
+
+1. Close the game. Import the folders in `Assets/` with the asset editor, `KLYAtlas` and `KLYNeon` beside them. They become meshes; the mod makes the buildings out of them.
 2. Build the mod: `dotnet build Mod/Kalye.csproj -c Release -p:ManagedPath="<game>/Cities2_Data/Managed"`.
-3. Copy `Kalye.dll` and `Kalye.svg` from `Mod/bin/Release/` to `Mods/Kalye/` in the game's user folder and start the game. `Logs/Kalye.log` says how many buildings are in the zone.
+3. Copy `Kalye.dll`, `Kalye.svg` and the three `.png` pictures from `Mod/bin/Release/` to `Mods/Kalye/` in the game's user folder and start the game. `Logs/Kalye.log` says how many buildings are in the zone.
+
+**One folder, the way players get it:** `python tools/pack.py Mod/bin/Release <user folder>/ImportedData Kalye` puts the mod and the imported buildings together. Do not keep that folder in the repository. `tools/publish.ps1` uploads it.
 
 ## At night
 

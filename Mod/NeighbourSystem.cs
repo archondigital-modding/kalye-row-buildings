@@ -49,29 +49,6 @@ namespace Kalye
             }
             if (capacity == _lastGarageCapacity) return;
             _lastGarageCapacity = capacity;
-            try
-            {
-                // What the game actually made of this club: its spawn locations, and the connection lanes it owns.
-                var prefabs = World.GetOrCreateSystemManaged<PrefabSystem>(); var parts = new List<string>(); int inside = 0, parking = 0;
-                if (EntityManager.HasBuffer<SpawnLocationElement>(club))
-                    using (var spots = EntityManager.GetBuffer<SpawnLocationElement>(club, true).ToNativeArray(Allocator.Temp))
-                        foreach (var s in spots)
-                        {
-                            string n = "?";
-                            if (EntityManager.HasComponent<PrefabRef>(s.m_SpawnLocation) && prefabs.TryGetPrefab<PrefabBase>(EntityManager.GetComponentData<PrefabRef>(s.m_SpawnLocation), out var made)) n = made.name;
-                            parts.Add(s.m_Type + ":" + n);
-                        }
-                if (EntityManager.HasBuffer<Game.Net.SubLane>(club))
-                    using (var own = EntityManager.GetBuffer<Game.Net.SubLane>(club, true).ToNativeArray(Allocator.Temp))
-                        foreach (var l in own)
-                            if (EntityManager.HasComponent<Game.Net.ConnectionLane>(l.m_SubLane))
-                            {
-                                inside++;
-                                if ((EntityManager.GetComponentData<Game.Net.ConnectionLane>(l.m_SubLane).m_Flags & Game.Net.ConnectionLaneFlags.Parking) != 0) parking++;
-                            }
-                Mod.Log.Info($"Kalye Discovery detail: {parts.Count} spawn locations [{string.Join(", ", parts.GroupBy(x => x).Select(g => g.Count() + "x " + g.Key))}]; {inside} connection lanes of its own, {parking} of them for parking.");
-            }
-            catch (Exception x) { Mod.Log.Warn("Kalye Discovery detail failed: " + x.Message); }
             Mod.Log.Info($"Kalye Discovery audit: {count} owned garage lane(s), reported capacity {capacity}/200. Check live arrivals and departures separately.");
             if (capacity != 200) Mod.Log.Warn("Kalye Discovery: expected garage capacity not confirmed. Inspect the lane ownership chain and parking connection in the editor.");
         }
