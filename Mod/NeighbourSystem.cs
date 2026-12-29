@@ -25,6 +25,57 @@ namespace Kalye
         /// <summary>What the building shows to the street, whatever its lot, yard and level.</summary>
         internal struct Kind { public string Front, Lot; public int Level; public bool Club, Part, Ads; public float2 Size; }
 
+        // Read-only: only report generated garage lanes owned by an actual Kalye Discovery.
+        private EntityQuery _discoveryLanes;
+        private int _discoveryTicks, _lastGarageCapacity = -1;
+        private void CheckDiscovery(Entity club)
+        {
+            if (_lastGarageCapacity == 200 || _discoveryTicks >= 256 || ++_discoveryTicks % 16 != 0) return;
+            int count = 0, capacity = 0;
+            using (var lanes = _discoveryLanes.ToEntityArray(Allocator.Temp))
+            {
+                foreach (var lane in lanes)
+                {
+                    var owner = lane;
+                    for (int i = 0; i < 8 && owner != Entity.Null && EntityManager.Exists(owner) && EntityManager.HasComponent<Game.Common.Owner>(owner); ++i)
+                    {
+                        owner = EntityManager.GetComponentData<Game.Common.Owner>(owner).m_Owner;
+                        if (owner != club) continue;
+                        capacity += EntityManager.GetComponentData<Game.Net.GarageLane>(lane).m_VehicleCapacity;
+                        ++count;
+                        break;
+                    }
+                }
+            }
+            if (capacity == _lastGarageCapacity) return;
+            _lastGarageCapacity = capacity;
+            try
+            {
+                // What the game actually made of this club: its spawn locations, and the connection lanes it owns.
+                var prefabs = World.GetOrCreateSystemManaged<PrefabSystem>(); var parts = new List<string>(); int inside = 0, parking = 0;
+                if (EntityManager.HasBuffer<SpawnLocationElement>(club))
+                    using (var spots = EntityManager.GetBuffer<SpawnLocationElement>(club, true).ToNativeArray(Allocator.Temp))
+                        foreach (var s in spots)
+                        {
+                            string n = "?";
+                            if (EntityManager.HasComponent<PrefabRef>(s.m_SpawnLocation) && prefabs.TryGetPrefab<PrefabBase>(EntityManager.GetComponentData<PrefabRef>(s.m_SpawnLocation), out var made)) n = made.name;
+                            parts.Add(s.m_Type + ":" + n);
+                        }
+                if (EntityManager.HasBuffer<Game.Net.SubLane>(club))
+                    using (var own = EntityManager.GetBuffer<Game.Net.SubLane>(club, true).ToNativeArray(Allocator.Temp))
+                        foreach (var l in own)
+                            if (EntityManager.HasComponent<Game.Net.ConnectionLane>(l.m_SubLane))
+                            {
+                                inside++;
+                                if ((EntityManager.GetComponentData<Game.Net.ConnectionLane>(l.m_SubLane).m_Flags & Game.Net.ConnectionLaneFlags.Parking) != 0) parking++;
+                            }
+                Mod.Log.Info($"Kalye Discovery detail: {parts.Count} spawn locations [{string.Join(", ", parts.GroupBy(x => x).Select(g => g.Count() + "x " + g.Key))}]; {inside} connection lanes of its own, {parking} of them for parking.");
+            }
+            catch (Exception x) { Mod.Log.Warn("Kalye Discovery detail failed: " + x.Message); }
+            Mod.Log.Info($"Kalye Discovery audit: {count} owned garage lane(s), reported capacity {capacity}/200. Check live arrivals and departures separately.");
+            if (capacity != 200) Mod.Log.Warn("Kalye Discovery: expected garage capacity not confirmed. Inspect the lane ownership chain and parking connection in the editor.");
+        }
+
         private StreetSystem _street;
         private EntityQuery _buildings;
         private int _told;
@@ -34,6 +85,8 @@ namespace Kalye
         {
             base.OnCreate();
             _street = World.GetOrCreateSystemManaged<StreetSystem>();
+            _discoveryLanes = GetEntityQuery(ComponentType.ReadOnly<Game.Net.GarageLane>(), ComponentType.ReadOnly<Game.Common.Owner>(),
+                ComponentType.Exclude<Temp>(), ComponentType.Exclude<Deleted>());
             _buildings = GetEntityQuery(ComponentType.ReadOnly<Building>(), ComponentType.ReadOnly<PrefabRef>(), ComponentType.ReadOnly<Transform>(), ComponentType.ReadOnly<BuildingCondition>(),
                 ComponentType.Exclude<Deleted>(), ComponentType.Exclude<Destroyed>(), ComponentType.Exclude<Temp>(), ComponentType.Exclude<Abandoned>(), ComponentType.Exclude<Condemned>());
         }
@@ -55,7 +108,11 @@ namespace Kalye
                         var c = EntityManager.GetComponentData<UnderConstruction>(e); site = true;
                         if (c.m_NewPrefab != Entity.Null) prefab = c.m_NewPrefab;   // what it is going to be
                     }
-                    if (kinds.TryGetValue(prefab, out var kind)) found.Add((e, EntityManager.GetComponentData<Transform>(e), kind, site));
+                    if (kinds.TryGetValue(prefab, out var kind))
+                    {
+                        if (!site && kind.Front == "KLYDisko03") CheckDiscovery(e);
+                        found.Add((e, EntityManager.GetComponentData<Transform>(e), kind, site));
+                    }
                 }
             if (found.Count == 0) return;
 

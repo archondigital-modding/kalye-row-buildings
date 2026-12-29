@@ -4,4 +4,4 @@ Models exported from Meshy, kept exactly as exported. Nothing in this folder is 
 
 | Pack | Building | Lot | Status |
 |---|---|---|---|
-| `ClubNouveau_3x3` | Nouveau | 3×3 | Not yet wired into the mod or imported into the game |
+| `ClubNouveau_3x3` | Club Nouveau | 3×3 | Original Meshy export. The copy the game uses is `Assets/KLYClubNouveau_3x3`, from the Enhanced CS2 V4 pack |

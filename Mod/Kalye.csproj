@@ -27,5 +27,6 @@
     <None Include="Kalye.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Discovery.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fernandos.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ClubNouveau.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

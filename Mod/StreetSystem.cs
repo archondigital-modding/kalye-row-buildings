@@ -212,7 +212,9 @@ namespace Kalye
                 foreach (JArray sign in b["signs"] ?? new JArray())
                     if (meshes.TryGetValue((string)sign[0], out var shine)) shapes.Add(new ObjectMeshInfo { m_Mesh = Shine(shine, (string)sign[1]), m_Position = new float3(-aside, 0f, 4f * rear), m_Rotation = quaternion.identity }); else { missing.Add((string)sign[0]); whole = false; }
                 if (!whole) continue;
-                var cars = (JObject)b["parking"]; if (cars != null) props = props.Concat(fittings.Bays(cars, props.Length)).ToArray();
+                var cars = (JObject)b["parking"];
+                if (id == "KLYDisko03_6x4") cars = fittings.DiscoveryParking(cars);
+                if (cars != null) props = props.Concat(fittings.Bays(cars, props.Length)).ToArray();
                 for (int level = 1; level <= (unique ? 1 : Levels); level++)
                 {
                     string name = NameOf(id, level);
@@ -231,6 +233,12 @@ namespace Kalye
                     holds.m_ResidentialProperties = (int)b["homes"]; holds.m_AllowedSold = (bool)b["club"] ? ClubGoods : ShopGoods; holds.m_AllowedInput = Signature(mark);
                     holds.m_AllowedManufactured = new ResourceInEditor[0]; holds.m_AllowedStored = new ResourceInEditor[0]; holds.m_SpaceMultiplier = 1f;
                     if (props.Length > 0) p.AddComponent<ObjectSubObjects>().m_SubObjects = props;
+                    if (id == "KLYDisko03_6x4" && cars != null && cars["discoveryGarage"] != null)
+                    {
+                        var garage = p.AddComponent<Game.Prefabs.ParkingFacility>();
+                        garage.m_GarageMarkerCapacity = (int)cars["discoveryGarage"];
+                        garage.m_ComfortFactor = 0.85f;
+                    }
                     if (cars != null) fittings.WayIn(p, cars, depth);
                     if (lights.Count > 0) p.AddComponent<EffectSource>().m_Effects = lights;
                     if (!_prefabs.AddPrefab(p)) throw new InvalidOperationException("the game refused " + name);

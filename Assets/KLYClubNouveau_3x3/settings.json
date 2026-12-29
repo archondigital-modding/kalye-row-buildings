@@ -1,0 +1,9 @@
+{
+  "sharedAssets": {
+    "*_LOD1{Model}/_BaseColorMap": "KLYClubNouveau_3x3_BaseColor.png",
+    "*_LOD1{Model}/_NormalMap": "KLYClubNouveau_3x3_Normal.png",
+    "*_LOD1{Model}/_MaskMap": "KLYClubNouveau_3x3_MaskMap.png",
+    "*_LOD1{Model}/_ControlMask": "KLYClubNouveau_3x3_ControlMask.png",
+    "*_LOD1{Model}/_Emissive": "KLYClubNouveau_3x3_Emissive.png"
+  }
+}

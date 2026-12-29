@@ -152,7 +152,15 @@ def main():
     cars = dict(way="front", x=0, foot=23.5, dock=[0, round(K.FYB + K.FDOCK[2] + 3.4, 2)], ground=[-24 + .3, round(K.FYF - K.FWALK - .1, 2)], slots=[[x, -14.1, 180] for x in row if abs(x) > 3], paths=[[0, -22.5, 0, lane, 0, 1], [0, lane, row[0], lane, 1, 2], [0, lane, row[-1], lane, 1, 3]])
     unique.append(dict(id=mesh, mesh=mesh, w=6, d=6, name=NAMES[n][0], floors=2, homes=4, club=False, corner="", unique=True, icon="Fernandos.png", about="The supermarket everybody's mother went to on Saturdays: a row of parking in front, billboards along the roof, and a loading dock at the back that wants an alley behind it.",
                        signs=[[f"{n}N_6x6", None]], parking=cars, mounts=places(mesh, True)))
+    # Discovery: the rear recedes toward the right while the front and billboard beam positions stay fixed.
+    for fitting in unique[0]["mounts"]:
+        kind, x, y = fitting[:3]
+        if y > 0 and kind in ("aircon", "hvac", "solar", "water_tank", "antenna", "light_white"):
+            fraction = 1.0 if y >= 7.51 else min(1.0, (y + 2.9) / 10.6)
+            fitting[2] = round(y - math.tan(math.radians(3)) * (23.98 + x) * fraction, 3)
+            if kind == "aircon": fitting[4] = 177
     line = lambda q: "\n " + json.dumps(q, ensure_ascii=False)
+    unique.append({'id': 'KLYClubNouveau_3x3', 'mesh': 'KLYClubNouveau_3x3', 'w': 3, 'd': 3, 'name': 'Club Nouveau', 'floors': 3, 'homes': 17, 'club': True, 'corner': '', 'mounts': [['light_shop', 0, -9.6, 3.4, 0], ['light_neon_amber', 0, -10.6, 5, 0], ['light_alley', 0, 10.1, 2.7, 180]], 'unique': True, 'icon': 'ClubNouveau.png', 'about': 'A mint and ivory Art Deco nightclub with curved windows, a rooftop terrace and a glowing vertical sign. One per city.'})  # Hand-placed only; preserve all other indices.
     open(f"{ROOT}/Mod/Data/buildings.json", "w", encoding="utf-8").write("[" + ",".join(map(line, [q for q in out + more if q["mesh"] not in LATE] + twins + [q for q in out + more if q["mesh"] in LATE] + unique)) + "\n]\n")
     open(f"{ROOT}/Mod/Data/yards.json", "w", encoding="utf-8").write("{" + ",".join(f'\n "{y}_{q["w"]}x{q["d"]}": ' + json.dumps(dict(kind=q["kind"], mounts=places(f"{y}_{q['w']}x{q['d']}"))) for y, q in [*K.Y.items(), *((g, dict(q, kind="gap")) for g, q in K.G.items())]) + "\n}\n")
     kinds = [K.Y[q["yard"].split("_")[0]]["kind"] for q in more]; print(len(twins), "with billboards,", len(out), "buildings,", len(more), "with a backyard:", {k: kinds.count(k) for k in BACK}, "| unused yards", sorted({f"{y}_{q['w']}x{q['d']}" for y, q in K.Y.items()} - {q["yard"] for q in more + unique if "yard" in q}))

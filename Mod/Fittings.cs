@@ -143,6 +143,8 @@ namespace Kalye
             }
             if (_prefabs.TryGetPrefab(new PrefabID(nameof(MarkerObjectPrefab), FootAccess), out var door) && door is ObjectPrefab access)
                 yield return new ObjectSubObjectInfo { m_Object = access, m_Position = new float3(-(float)cars["x"], 0f, (float?)cars["foot"] ?? 15.5f), m_Rotation = quaternion.identity, m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+            if (cars["discoveryEntry"] != null)
+                foreach (var extra in DiscoveryMarkers(cars, before)) yield return extra;
         }
 
         /// <summary>The game's own marker for a place where lorries load and unload. Only vehicles that carry goods are sent there; the game ties it to the nearest road.</summary>
@@ -157,6 +159,73 @@ namespace Kalye
                 if (_dock != null) Mod.Log.Info($"Kalye: lorries are sent to '{_dock.name}'.");
                 return _dock;
             }
+        }
+
+        // Discovery only. Draw-space x is mirrored on import; negative data y is positive world-local z.
+        // The original surface layout remains the source of truth for every other building.
+        private const int ClubCapacity = 200;
+        private const float RampX = 14.5f;
+        private MarkerObjectPrefab _clubMarker;
+
+        public JObject DiscoveryParking(JObject original)
+        {
+            if (original == null) return null;
+            var plan = (JObject)original.DeepClone();
+            if (!(plan["slots"] is JArray bays) || !(plan["paths"] is JArray paths) || paths.Count != 2 || bays.Count != 30 ||
+                math.abs((float)paths[1][1] - 7.87f) > 0.01f || math.abs((float)paths[1][3] - 7.87f) > 0.01f ||
+                (int)paths[1][4] != 1 || (int)paths[1][5] != 3)
+            {
+                Mod.Log.Warn("Kalye Discovery: unexpected parking layout. Keeping original paths; do not use with the VIP ramp mesh.");
+                return original;
+            }
+            var removed = bays.Where(s => math.abs((float)s[1] - 3.05f) < 0.01f && math.abs((float)s[0] - RampX) < 1.46f).ToList();
+            if (removed.Count != 2) { Mod.Log.Warn("Kalye Discovery: ramp bays not found, check layout."); return original; }
+            foreach (var s in removed) s.Remove();
+            plan["discoveryEntry"] = true;
+            // Match the built-in parking connection rather than an ambulance garage, depot or cargo marker.
+            _clubMarker = _markers.Where(m => m.TryGet<Game.Prefabs.SpawnLocation>(out var link) &&
+                link.m_ConnectionType == Game.Prefabs.RouteConnectionType.Parking &&
+                (link.m_RoadTypes & Game.Net.RoadTypes.Car) != 0 && !link.m_RequireAuthorization)
+                .OrderByDescending(m => m.name.IndexOf("garage", StringComparison.OrdinalIgnoreCase) >= 0)
+                .ThenBy(m => m.name, StringComparer.Ordinal).FirstOrDefault();
+            if (_clubMarker == null || Net == null || !Find(Bay, out _))
+            {
+                Mod.Log.Warn("Kalye Discovery: no compatible parking marker, car path or bay prefab. Garage disabled, opening kept clear.");
+                foreach (var m in _markers.Where(v => v.name.IndexOf("garage", StringComparison.OrdinalIgnoreCase) >= 0 || v.name.IndexOf("parking", StringComparison.OrdinalIgnoreCase) >= 0))
+                    Mod.Log.Info($"Kalye garage candidate: {m.name}");
+                return plan;
+            }
+            // One shared centreline. Node 2 is a T on the original aisle, not a coincident, disconnected endpoint.
+            paths[1] = new JArray(-21.78f, 7.87f, RampX, 7.87f, 1, 2);
+            paths.Add(new JArray(RampX, 7.87f, 21.75f, 7.87f, 2, 3));
+            paths.Add(new JArray(RampX, 7.87f, RampX, -0.86f, 2, 4));
+            plan["discoveryGarage"] = ClubCapacity;
+            Mod.Log.Info($"Kalye Discovery: selected '{_clubMarker.name}', one two-way approach, requesting {ClubCapacity} virtual spaces plus {bays.Count} surface bays.");
+            return plan;
+        }
+
+        private IEnumerable<ObjectSubObjectInfo> DiscoveryMarkers(JObject cars, int before)
+        {
+            if (cars["discoveryGarage"] != null && _clubMarker != null)
+                yield return new ObjectSubObjectInfo { m_Object = _clubMarker, m_Position = new float3(-RampX, 0f, 1.54f),
+                    m_Rotation = quaternion.RotateY(math.radians(180f)), m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+            // The game makes a garage only between a car parking location and a place for people on foot in the same building:
+            // without the second it has nowhere to put the drivers, and makes no garage lane at all.
+            if (cars["discoveryGarage"] != null && _clubMarker != null)
+            {
+                var feet = _markers.Where(m => m != _clubMarker && m.TryGet<Game.Prefabs.SpawnLocation>(out var link) &&
+                    link.m_ConnectionType == Game.Prefabs.RouteConnectionType.Pedestrian && link.m_RoadTypes == Game.Net.RoadTypes.None &&
+                    link.m_TrackTypes == Game.Net.TrackTypes.None && !link.m_RequireAuthorization && !link.m_HangaroundOnLane)
+                    .OrderByDescending(m => m.name.IndexOf("pedestrian", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .ThenBy(m => m.name.Length).ThenBy(m => m.name, StringComparer.Ordinal).ToList();
+                Mod.Log.Info($"Kalye Discovery: for the drivers on foot {(feet.Count > 0 ? "'" + feet[0].name + "'" : "nothing")}, out of [{string.Join(", ", feet.Take(12).Select(m => m.name))}].");
+                if (feet.Count > 0)
+                    yield return new ObjectSubObjectInfo { m_Object = feet[0], m_Position = new float3(-RampX + 2.2f, 0f, 1.54f),
+                        m_Rotation = quaternion.RotateY(math.radians(180f)), m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+            }
+            if (_prefabs.TryGetPrefab(new PrefabID(nameof(MarkerObjectPrefab), FootAccess), out var vip) && vip is ObjectPrefab rear)
+                yield return new ObjectSubObjectInfo { m_Object = rear, m_Position = new float3(0f, 0f, 0.96f),
+                    m_Rotation = quaternion.RotateY(math.radians(183f)), m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
         }
 
         private NetPrefab _net;
@@ -187,6 +256,14 @@ namespace Kalye
             // On foot: along the driveway and all over the yard.
             float x = -(float)cars["x"], W = p.m_LotWidth * 4f - 0.3f, F = depth * 4f, l = math.max(-W, x - 1.7f), r = math.min(W, x + 1.7f);
             var nodes = new[] { new float3(l, 0f, F), new float3(r, 0f, F), new float3(r, 0f, 0f), new float3(W, 0f, 0f), new float3(W, 0f, -F + 0.4f), new float3(-W, 0f, -F + 0.4f), new float3(-W, 0f, 0f), new float3(l, 0f, 0f) }.ToList();
+            if (cars["discoveryEntry"] != null)
+            {
+                // Extend the yard's walkable edge to the private door and the garage throat only.
+                nodes.InsertRange(7, new[] { new float3(2.3f, 0f, 0f), new float3(2.3f, 0f, 1.19f),
+                    new float3(-2.3f, 0f, 1.19f), new float3(-2.3f, 0f, 0f),
+                    new float3(-12.64f, 0f, 0f), new float3(-12.64f, 0f, 1.83f),
+                    new float3(-16.36f, 0f, 1.83f), new float3(-16.36f, 0f, 0f) }.Reverse());
+            }
             for (int i = nodes.Count - 1; i > 0; i--) if (math.distance(nodes[i], nodes[i - 1]) < 0.2f) nodes.RemoveAt(i);
             grounds.Add(Area(area, nodes.ToArray())); (p.TryGet<ObjectSubAreas>(out var sub2) ? sub2 : p.AddComponent<ObjectSubAreas>()).m_SubAreas = grounds.ToArray();
         }
