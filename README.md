@@ -5,6 +5,21 @@ They stand on their own. Place them along the street first, then let a settlemen
 
 **Version 0.5.3-beta** for Cities: Skylines II 1.7. [SECURITY.md](SECURITY.md) says what the mod can and cannot do.
 
+![Club Nouveau, Discovery and Fernando's at dusk](Mod/Properties/Screenshots/01-signature-buildings-dusk.jpg)
+![Discovery at night](Mod/Properties/Screenshots/02-discovery-night.jpg)
+![Club Nouveau at night](Mod/Properties/Screenshots/03-club-nouveau-night.jpg)
+![Fernando's by day](Mod/Properties/Screenshots/04-fernandos-day.jpg)
+![A row of shops by day](Mod/Properties/Screenshots/05-row-day.jpg)
+![The district by day](Mod/Properties/Screenshots/06-district-day.jpg)
+![The district at night](Mod/Properties/Screenshots/07-district-night.jpg)
+![A row of shops at night](Mod/Properties/Screenshots/08-row-night.jpg)
+![Fernando's at night](Mod/Properties/Screenshots/09-fernandos-night.jpg)
+
+*In the game, version 0.5.3-beta.2, 30 December 2026.*
+
+<details>
+<summary>Older previews: Blender renders and an early in-game picture of the first models, before the Enhanced V5 models</summary>
+
 ![At night](docs/night-street.jpg)
 ![Clubs at night](docs/night-clubs.jpg)
 ![KTV bars at night](docs/night-ktv.jpg)
@@ -32,6 +47,8 @@ They stand on their own. Place them along the street first, then let a settlemen
 ![Alley](docs/alley.jpg)
 
 *Rendered in Blender. In the night pictures, light on walls and pavement comes from stand-ins for the game's own lights, see "At night". Grey tanks, boxes and poles in the pictures are stand-ins for the game's own props. They are not part of the models.*
+
+</details>
 
 **Early test version.** Seen in game version 1.7.0: the buildings import, grow on the zone, face the street, level up, light up at night and get residents, shops and complaints about crime.
 
