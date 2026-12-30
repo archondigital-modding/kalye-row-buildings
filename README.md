@@ -190,9 +190,11 @@ The numbers are at the top of `Mod/StreetSystem.cs`. The zone is copied from the
 
 **From Paradox Mods:** subscribe to [Kalye: Manila Row Buildings](https://mods.paradoxplaza.com/mods/175252/Windows), mod number 175252. One subscribe brings everything.
 
-**By hand, for testing:**
+**From GitHub:** the same package as a zip, in the release [Kalye 0.5.3-beta.2](https://github.com/archondigital-modding/kalye-row-buildings/releases/tag/v0.5.3-beta.2). Unpack it into `Mods/` in the game's user folder, so that you get `Mods/Kalye/Kalye.dll`. Use this or the Paradox subscription, not both, or everything loads twice.
 
-1. Close the game. Import the folders in `Assets/` with the asset editor, `KLYAtlas` and `KLYNeon` beside them. They become meshes; the mod makes the buildings out of them.
+**Build it yourself:**
+
+1. Close the game. Import the folders in `Assets/` with the asset editor, `KLYAtlas`, `KLYNeon` and `KLYFernandos` beside them. They become meshes; the mod makes the buildings out of them.
 2. Build the mod: `dotnet build Mod/Kalye.csproj -c Release -p:ManagedPath="<game>/Cities2_Data/Managed"`.
 3. Copy `Kalye.dll`, `Kalye.svg` and the three `.png` pictures from `Mod/bin/Release/` to `Mods/Kalye/` in the game's user folder and start the game. `Logs/Kalye.log` says how many buildings are in the zone.
 
