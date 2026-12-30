@@ -17,39 +17,6 @@ They stand on their own. Place them along the street first, then let a settlemen
 
 *In the game, version 0.5.3-beta.2, 30 December 2026.*
 
-<details>
-<summary>Older previews: Blender renders and an early in-game picture of the first models, before the Enhanced V5 models</summary>
-
-![At night](docs/night-street.jpg)
-![Clubs at night](docs/night-clubs.jpg)
-![KTV bars at night](docs/night-ktv.jpg)
-![In the game: parking lots, shacks and graffiti at the back](docs/in-game-back.jpg)
-*In the game, with RealVision Decals installed.*
-
-![Hotels and spas](docs/hotels.jpg)
-![Sound systems, electronics, guitars](docs/sound.jpg)
-![Backyards](docs/backyards.jpg)
-![Gran Hotel Kahapon](docs/hotel-front.jpg)
-![What is behind it](docs/hotel-back.jpg)
-![Edificio Pagod](docs/offices.jpg)
-![Its back: old arches, cheap repairs](docs/offices-back.jpg)
-![Casa Adobe with a driveway](docs/casa-adobe.jpg)
-![Railings made of bars](docs/railings.jpg)
-![Art deco corner](docs/deco-corner.jpg)
-![Post-war Manila fronts](docs/moderno.jpg)
-![Street corners](docs/corners.jpg)
-![Roofs and rotating offices](docs/roofs.jpg)
-![Billboards on the roofs](docs/preview-billboards.jpg)
-![Hatinggabi with its two billboards](docs/preview-hatinggabi.jpg)
-![Huge billboards on the walls](docs/preview-wall-billboards.jpg)
-![Street](docs/street-b.jpg)
-![Slum side](docs/slum-side.jpg)
-![Alley](docs/alley.jpg)
-
-*Rendered in Blender. In the night pictures, light on walls and pavement comes from stand-ins for the game's own lights, see "At night". Grey tanks, boxes and poles in the pictures are stand-ins for the game's own props. They are not part of the models.*
-
-</details>
-
 **Early test version.** Seen in game version 1.7.0: the buildings import, grow on the zone, face the street, level up, light up at night and get residents, shops and complaints about crime.
 
 | Folder | What it is | Floors | Homes | Triangles near / mid / far |
