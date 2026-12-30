@@ -4,7 +4,7 @@
 
 **Version:** 0.5.3-beta
 
-**Paradox Mods number:** 175252 (first uploaded 30 Dec 2026 as Private; page version 0.5.3-beta.2 = Enhanced V5 models, Fernando's lightbox sign, in-game pictures; later versions: `tools/publish.ps1 -Content <folder> -Command NewVersion`)
+**Paradox Mods number:** 175252 (first uploaded 30 Dec 2026 as Private, public since 30 Dec 2026, 13:12; page version 0.5.3-beta.2 = Enhanced V5 models, Fernando's lightbox sign, in-game pictures; later versions: `tools/publish.ps1 -Content <folder> -Command NewVersion`)
 
 **Short description:** Manila street frontage: concrete row buildings with shops below and homes above, in a zone of their own. With a disco, a supermarket and an art deco club to place by hand.
 

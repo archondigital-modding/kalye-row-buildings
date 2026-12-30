@@ -188,7 +188,7 @@ The numbers are at the top of `Mod/StreetSystem.cs`. The zone is copied from the
 
 ## Install
 
-**From Paradox Mods:** "Kalye: Manila Row Buildings", mod number 175252. Subscribe to it in the game's Paradox Mods menu.
+**From Paradox Mods:** subscribe to [Kalye: Manila Row Buildings](https://mods.paradoxplaza.com/mods/175252/Windows), mod number 175252. One subscribe brings everything.
 
 **By hand, for testing:**
 

@@ -68,5 +68,5 @@ All shops, hotels, clubs, offices and buildings on the signs are made up. Some a
 	<ChangeLog Value="First public beta." />
 	<ExternalLink Type="github" Url="https://github.com/archondigital-modding/kalye-row-buildings" />
 	<!-- Private, Unlisted or Public. Private first: only you can see it. -->
-	<AccessLevel Value="Private" />
+	<AccessLevel Value="Public" />
 </Publish>
