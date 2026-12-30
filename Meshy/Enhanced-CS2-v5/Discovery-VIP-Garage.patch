@@ -1,0 +1,155 @@
+--- a/Mod/StreetSystem.cs
++++ b/Mod/StreetSystem.cs
+@@ -213,5 +213,7 @@
+                     if (meshes.TryGetValue((string)sign[0], out var shine)) shapes.Add(new ObjectMeshInfo { m_Mesh = Shine(shine, (string)sign[1]), m_Position = new float3(-aside, 0f, 4f * rear), m_Rotation = quaternion.identity }); else { missing.Add((string)sign[0]); whole = false; }
+                 if (!whole) continue;
+-                var cars = (JObject)b["parking"]; if (cars != null) props = props.Concat(fittings.Bays(cars, props.Length)).ToArray();
++                var cars = (JObject)b["parking"];
++                if (id == "KLYDisko03_6x4") cars = fittings.DiscoveryParking(cars);
++                if (cars != null) props = props.Concat(fittings.Bays(cars, props.Length)).ToArray();
+                 for (int level = 1; level <= (unique ? 1 : Levels); level++)
+                 {
+@@ -232,4 +234,10 @@
+                     holds.m_AllowedManufactured = new ResourceInEditor[0]; holds.m_AllowedStored = new ResourceInEditor[0]; holds.m_SpaceMultiplier = 1f;
+                     if (props.Length > 0) p.AddComponent<ObjectSubObjects>().m_SubObjects = props;
++                    if (id == "KLYDisko03_6x4" && cars != null && cars["discoveryGarage"] != null)
++                    {
++                        var garage = p.AddComponent<Game.Prefabs.ParkingFacility>();
++                        garage.m_GarageMarkerCapacity = (int)cars["discoveryGarage"];
++                        garage.m_ComfortFactor = 0.85f;
++                    }
+                     if (cars != null) fittings.WayIn(p, cars, depth);
+                     if (lights.Count > 0) p.AddComponent<EffectSource>().m_Effects = lights;
+--- a/Mod/Fittings.cs
++++ b/Mod/Fittings.cs
+@@ -144,4 +144,6 @@
+             if (_prefabs.TryGetPrefab(new PrefabID(nameof(MarkerObjectPrefab), FootAccess), out var door) && door is ObjectPrefab access)
+                 yield return new ObjectSubObjectInfo { m_Object = access, m_Position = new float3(-(float)cars["x"], 0f, (float?)cars["foot"] ?? 15.5f), m_Rotation = quaternion.identity, m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
++            if (cars["discoveryEntry"] != null)
++                foreach (var extra in DiscoveryMarkers(cars, before)) yield return extra;
+         }
+ 
+@@ -158,4 +160,57 @@
+                 return _dock;
+             }
++        }
++
++        // Discovery only. Draw-space x is mirrored on import; negative data y is positive world-local z.
++        // The original surface layout remains the source of truth for every other building.
++        private const int ClubCapacity = 200;
++        private const float RampX = 14.5f;
++        private MarkerObjectPrefab _clubMarker;
++
++        public JObject DiscoveryParking(JObject original)
++        {
++            if (original == null) return null;
++            var plan = (JObject)original.DeepClone();
++            if (!(plan["slots"] is JArray bays) || !(plan["paths"] is JArray paths) || paths.Count != 2 || bays.Count != 30 ||
++                math.abs((float)paths[1][1] - 7.87f) > 0.01f || math.abs((float)paths[1][3] - 7.87f) > 0.01f ||
++                (int)paths[1][4] != 1 || (int)paths[1][5] != 3)
++            {
++                Mod.Log.Warn("Kalye Discovery: unexpected parking layout. Keeping original paths; do not use with the VIP ramp mesh.");
++                return original;
++            }
++            var removed = bays.Where(s => math.abs((float)s[1] - 3.05f) < 0.01f && math.abs((float)s[0] - RampX) < 1.46f).ToList();
++            if (removed.Count != 2) { Mod.Log.Warn("Kalye Discovery: ramp bays not found, check layout."); return original; }
++            foreach (var s in removed) s.Remove();
++            plan["discoveryEntry"] = true;
++            // Match the built-in parking connection rather than an ambulance garage, depot or cargo marker.
++            _clubMarker = _markers.Where(m => m.TryGet<Game.Prefabs.SpawnLocation>(out var link) &&
++                link.m_ConnectionType == Game.Prefabs.RouteConnectionType.Parking &&
++                (link.m_RoadTypes & Game.Net.RoadTypes.Car) != 0 && !link.m_RequireAuthorization)
++                .OrderByDescending(m => m.name.IndexOf("garage", StringComparison.OrdinalIgnoreCase) >= 0)
++                .ThenBy(m => m.name, StringComparer.Ordinal).FirstOrDefault();
++            if (_clubMarker == null || Net == null || !Find(Bay, out _))
++            {
++                Mod.Log.Warn("Kalye Discovery: no compatible parking marker, car path or bay prefab. Garage disabled, opening kept clear.");
++                foreach (var m in _markers.Where(v => v.name.IndexOf("garage", StringComparison.OrdinalIgnoreCase) >= 0 || v.name.IndexOf("parking", StringComparison.OrdinalIgnoreCase) >= 0))
++                    Mod.Log.Info($"Kalye garage candidate: {m.name}");
++                return plan;
++            }
++            // One shared centreline. Node 2 is a T on the original aisle, not a coincident, disconnected endpoint.
++            paths[1] = new JArray(-21.78f, 7.87f, RampX, 7.87f, 1, 2);
++            paths.Add(new JArray(RampX, 7.87f, 21.75f, 7.87f, 2, 3));
++            paths.Add(new JArray(RampX, 7.87f, RampX, -0.86f, 2, 4));
++            plan["discoveryGarage"] = ClubCapacity;
++            Mod.Log.Info($"Kalye Discovery: selected '{_clubMarker.name}', one two-way approach, requesting {ClubCapacity} virtual spaces plus {bays.Count} surface bays.");
++            return plan;
++        }
++
++        private IEnumerable<ObjectSubObjectInfo> DiscoveryMarkers(JObject cars, int before)
++        {
++            if (cars["discoveryGarage"] != null && _clubMarker != null)
++                yield return new ObjectSubObjectInfo { m_Object = _clubMarker, m_Position = new float3(-RampX, 0f, 1.54f),
++                    m_Rotation = quaternion.RotateY(math.radians(180f)), m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
++            if (_prefabs.TryGetPrefab(new PrefabID(nameof(MarkerObjectPrefab), FootAccess), out var vip) && vip is ObjectPrefab rear)
++                yield return new ObjectSubObjectInfo { m_Object = rear, m_Position = new float3(0f, 0f, 0.96f),
++                    m_Rotation = quaternion.RotateY(math.radians(183f)), m_ParentMesh = -1, m_GroupIndex = ++before, m_Probability = 100 };
+         }
+ 
+@@ -188,4 +243,12 @@
+             float x = -(float)cars["x"], W = p.m_LotWidth * 4f - 0.3f, F = depth * 4f, l = math.max(-W, x - 1.7f), r = math.min(W, x + 1.7f);
+             var nodes = new[] { new float3(l, 0f, F), new float3(r, 0f, F), new float3(r, 0f, 0f), new float3(W, 0f, 0f), new float3(W, 0f, -F + 0.4f), new float3(-W, 0f, -F + 0.4f), new float3(-W, 0f, 0f), new float3(l, 0f, 0f) }.ToList();
++            if (cars["discoveryEntry"] != null)
++            {
++                // Extend the yard's walkable edge to the private door and the garage throat only.
++                nodes.InsertRange(7, new[] { new float3(2.3f, 0f, 0f), new float3(2.3f, 0f, 1.19f),
++                    new float3(-2.3f, 0f, 1.19f), new float3(-2.3f, 0f, 0f),
++                    new float3(-12.64f, 0f, 0f), new float3(-12.64f, 0f, 1.83f),
++                    new float3(-16.36f, 0f, 1.83f), new float3(-16.36f, 0f, 0f) }.Reverse());
++            }
+             for (int i = nodes.Count - 1; i > 0; i--) if (math.distance(nodes[i], nodes[i - 1]) < 0.2f) nodes.RemoveAt(i);
+             grounds.Add(Area(area, nodes.ToArray())); (p.TryGet<ObjectSubAreas>(out var sub2) ? sub2 : p.AddComponent<ObjectSubAreas>()).m_SubAreas = grounds.ToArray();
+--- a/Mod/NeighbourSystem.cs
++++ b/Mod/NeighbourSystem.cs
+@@ -26,4 +26,32 @@
+         internal struct Kind { public string Front, Lot; public int Level; public bool Club, Part, Ads; public float2 Size; }
+ 
++        // Read-only: only report generated garage lanes owned by an actual Kalye Discovery.
++        private EntityQuery _discoveryLanes;
++        private int _discoveryTicks, _lastGarageCapacity = -1;
++        private void CheckDiscovery(Entity club)
++        {
++            if (_lastGarageCapacity == 200 || _discoveryTicks >= 256 || ++_discoveryTicks % 16 != 0) return;
++            int count = 0, capacity = 0;
++            using (var lanes = _discoveryLanes.ToEntityArray(Allocator.Temp))
++            {
++                foreach (var lane in lanes)
++                {
++                    var owner = lane;
++                    for (int i = 0; i < 8 && owner != Entity.Null && EntityManager.Exists(owner) && EntityManager.HasComponent<Game.Common.Owner>(owner); ++i)
++                    {
++                        owner = EntityManager.GetComponentData<Game.Common.Owner>(owner).m_Owner;
++                        if (owner != club) continue;
++                        capacity += EntityManager.GetComponentData<Game.Net.GarageLane>(lane).m_VehicleCapacity;
++                        ++count;
++                        break;
++                    }
++                }
++            }
++            if (capacity == _lastGarageCapacity) return;
++            _lastGarageCapacity = capacity;
++            Mod.Log.Info($"Kalye Discovery audit: {count} owned garage lane(s), reported capacity {capacity}/200. Check live arrivals and departures separately.");
++            if (capacity != 200) Mod.Log.Warn("Kalye Discovery: expected garage capacity not confirmed. Inspect the lane ownership chain and parking connection in the editor.");
++        }
++
+         private StreetSystem _street;
+         private EntityQuery _buildings;
+@@ -35,4 +63,6 @@
+             base.OnCreate();
+             _street = World.GetOrCreateSystemManaged<StreetSystem>();
++            _discoveryLanes = GetEntityQuery(ComponentType.ReadOnly<Game.Net.GarageLane>(), ComponentType.ReadOnly<Game.Common.Owner>(),
++                ComponentType.Exclude<Temp>(), ComponentType.Exclude<Deleted>());
+             _buildings = GetEntityQuery(ComponentType.ReadOnly<Building>(), ComponentType.ReadOnly<PrefabRef>(), ComponentType.ReadOnly<Transform>(), ComponentType.ReadOnly<BuildingCondition>(),
+                 ComponentType.Exclude<Deleted>(), ComponentType.Exclude<Destroyed>(), ComponentType.Exclude<Temp>(), ComponentType.Exclude<Abandoned>(), ComponentType.Exclude<Condemned>());
+@@ -56,5 +86,9 @@
+                         if (c.m_NewPrefab != Entity.Null) prefab = c.m_NewPrefab;   // what it is going to be
+                     }
+-                    if (kinds.TryGetValue(prefab, out var kind)) found.Add((e, EntityManager.GetComponentData<Transform>(e), kind, site));
++                    if (kinds.TryGetValue(prefab, out var kind))
++                    {
++                        if (!site && kind.Front == "KLYDisko03") CheckDiscovery(e);
++                        found.Add((e, EntityManager.GetComponentData<Transform>(e), kind, site));
++                    }
+                 }
+             if (found.Count == 0) return;

@@ -1,0 +1,48 @@
+KALYE | Enhanced CS2 V5 — Shared CHB / Fernando's white lightbox
+Original Kalye by archondigital — https://github.com/archondigital-modding/kalye-row-buildings
+Source revision: 588ca679d1f2ff8ef00a23e767314c8ae6972b1e
+
+SOURCE ASSET OVERLAY, not a DLL. Back up your checkout, imported assets, mod and saves. Test on a new map with a fresh placement. No migration is provided. For rollback restore the backed-up assets and corresponding DLL together. The GLBs are inspection scenes only.
+
+1. ALL INSTALLS: merge the complete Assets/ tree into the matching source checkout beside Mod/. Do this even on V4. Preserve existing names and paths. Copy Mod/ClubNouveau.png if absent. Keep a copy of these source patches at checkout root. Reimport the changed FBXs with their LODs, the KLYAtlas textures and the KLYMart02N_6x6 sign settings and KLYFernandos maps through the normal Kalye workflow. Refresh all cached materials; mixing the old atlas with new meshes will show the wrong pattern. Rerunning build_kit.py replaces this geometry; restore this overlay after any kit generation. Do not import the neighborhood or the cutaway as buildings.
+
+V5: 67 front modules, 38 yard modules and both driveway modules use revised masonry and/or fences. Where the author specifies bare concrete hollow block the street view uses nominal 400 x 200 mm running bond from the approved weathered study. Darker foundation courses occur at grade. Distant views simplify the pattern. Of 47 perimeter runs, 45 are intact and two have small chipped tops; no large breaches. Original gate panels, graffiti, drive routes and lot data retained. LODs absent a fence in the original kit may still omit it. The custom ventilated supermarket rear and rear rake remain preview features. No alley geometry is added.
+
+2. CLUB REGISTRATION (skip if already registered unique in V3 or V4)
+From the checkout root, choose one of these two patches. Stop on any conflict. Upgrading a formerly growable club may leave old level 2+ instances without prefabs.
+   If no Club Nouveau entry is in Mod/Data/buildings.json:
+       git apply --check ClubNouveau-Unique-Clean.patch
+       git apply ClubNouveau-Unique-Clean.patch
+   If the old growable ClubNouveau.patch is already applied:
+       git apply --check ClubNouveau-Unique-Upgrade.patch
+       git apply ClubNouveau-Unique-Upgrade.patch
+Both options install one unique Club Nouveau plus the V3 Discovery rear fixture alignment. Do not apply both.
+
+3. DISCOVERY (skip if already applied in V4)
+       git apply --check Discovery-VIP-Garage.patch
+       git apply Discovery-VIP-Garage.patch
+Apply once from the checkout root. This source patch is needed with the ramp mesh; without it two surface stalls overlap the ramp. No data generator changes are required for parking: the code adapts a copy of the Discovery parking layout when making the prefab. Fernando's optional rear access patch remains separate.
+
+4. FERNANDO'S (skip if the V4 backlight patch was already applied)
+       git apply --check Fernandos-Backlight.patch
+       git apply Fernandos-Backlight.patch
+Apply once. The separate backlight settings are required for the sign. Inspect in daytime and at night; only the white backing should light, with no emission from letters or border. Tune backingGlow (initial 0.01f) in StreetSystem.Dim, not shared Glow. The sign comes from the author's replacement logo. The rear-access patch remains optional and separate.
+
+5. BUILD AND TEST
+Inspect both sides of gate spans and driveways, sidewalk seams, advertising and parking clearances, LOD transitions and night bloom. This release was checked as files and source patches only. No runtime results are claimed.
+Rebuild Mod/Kalye.csproj with the matching CS2 managed references (see the command in that project). Deploy the rebuilt DLL with Kalye.svg, Discovery.png, Fernandos.png and ClubNouveau.png, replacing the previous mod. Do not run both versions. Source patches tested for application, not compiled or run in CS2 here.
+
+Discovery retains its 6x4 unique zoning setup. Two original bays at x 13.05/15.95 become one shared 3.4 m clear entrance, leaving 28 surface spaces. Branch from the rear cross aisle. Same lane in and out. Car storage is virtual, not a basement model: a small graded apron, canopy and dark portal hide the transition. The car subnet stays at simulation grade. No excavated terrain or manual light/queue controls. VIP is the architectural theme, not a class restriction.
+
+The prototype looks for a built-in car parking SpawnLocation and uses the existing Invisible Car Path - 1xTwoway. The club requests ParkingFacility.m_GarageMarkerCapacity = 200; whether the current game supports this on a mixed-use signature building must be tested. If it cannot find a compatible marker, the garage stays disabled and the two displaced stalls stay clear. Do not assume the capacity is available just because the sign is visible.
+
+After placement check Kalye logs for 'Kalye Discovery: selected' and 'Kalye Discovery audit'. The first is only a request. The second looks for actual garage lanes owned by this club during early simulation, through Game.Common.Owner. Zero or no result is inconclusive: inspect the marker, ownership chain and car/walk network in the editor. Check both driving directions, a parked car and return trip, pedestrian access and surface-bay clearance, then save and reload. Check parking fees, shop/household behavior, zoning, night lights, billboard positions and LOD transitions.
+
+References for the prototype:
+https://www.paradoxinteractive.com/games/cities-skylines-ii/news/adding-custom-assets
+https://ps1ke.github.io/Cities-Skylines-2-Modding-Guide/Game/Prefabs/ParkingFacility/
+https://ps1ke.github.io/Cities-Skylines-2-Modding-Guide/Game/Net/GarageLane/
+
+Preview context: the Karatula artwork, illustrative supports, neighborhood roads and parking stripes are for preview only. The game supplies frames, vehicles and light effects. Install Karatula separately for its ads and film posters; actual in-game selections may vary. Karatula by archondigital — https://github.com/archondigital-modding/karatula (CC BY 4.0).
+
+See LICENSE.md for CC BY 4.0 attribution and exceptions for third-party ads, portrait stencils and other artwork. The Club Nouveau asset and Discovery logo come from the author's supplied models. No new rights are granted to third-party material. Data and generator patches: GPL-3.0, see GPL-3.0.txt.

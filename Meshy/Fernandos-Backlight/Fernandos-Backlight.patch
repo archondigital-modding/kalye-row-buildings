@@ -1,0 +1,17 @@
+--- a/Mod/StreetSystem.cs
++++ b/Mod/StreetSystem.cs
+@@ -281,7 +281,13 @@
+         private static void Dim(RenderPrefab mesh)
+         {
+             if (!mesh.TryGet<EmissiveProperties>(out var e) || !e.hasSingleLights) return;
+-            foreach (var l in e.m_SingleLights) l.intensity = Glow;
++            // The separate navy-and-white Fernando's lightbox has a much larger lit area than a neon tube.
++            // Apply to the imported sign and its two LODs, never to the supermarket mesh or the other clubs.
++            const string fernandos = "KLYMart02N_6x6";
++            const float backingGlow = 0.01f;
++            string id = mesh.name.Split(' ')[0];
++            bool backing = id == fernandos || id == fernandos + "_LOD1" || id == fernandos + "_LOD2";
++            foreach (var l in e.m_SingleLights) l.intensity = backing ? backingGlow : Glow;
+         }
+ 
+         /// <summary>One to a city, placed by hand, from the first day on: a signature building of our zone. It stands in the menu where the game's own ones for homes and shops do.</summary>

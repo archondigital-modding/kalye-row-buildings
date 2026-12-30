@@ -52,16 +52,18 @@ All shops, hotels, clubs, offices and buildings on the signs are made up. Some a
 	</LongDescription>
 	<!-- Stand-ins from older previews. Pictures from the game go here before the first upload. -->
 	<Thumbnail Value="Properties/Thumbnail.jpg" />
-	<Screenshot Value="Properties/Screenshots/01-district-night.jpg" />
+	<Screenshot Value="Properties/Screenshots/01-signature-buildings-dusk.jpg" />
 	<Screenshot Value="Properties/Screenshots/02-discovery-night.jpg" />
 	<Screenshot Value="Properties/Screenshots/03-club-nouveau-night.jpg" />
-	<Screenshot Value="Properties/Screenshots/04-row-day.jpg" />
-	<Screenshot Value="Properties/Screenshots/05-district-day.jpg" />
-	<Screenshot Value="Properties/Screenshots/06-fernandos-day.jpg" />
-	<Screenshot Value="Properties/Screenshots/07-row-night.jpg" />
+	<Screenshot Value="Properties/Screenshots/04-fernandos-day.jpg" />
+	<Screenshot Value="Properties/Screenshots/05-row-day.jpg" />
+	<Screenshot Value="Properties/Screenshots/06-district-day.jpg" />
+	<Screenshot Value="Properties/Screenshots/07-district-night.jpg" />
+	<Screenshot Value="Properties/Screenshots/08-row-night.jpg" />
+	<Screenshot Value="Properties/Screenshots/09-fernandos-night.jpg" />
 	<Tag Value="Code Mod" />
 	<ForumLink Value="" />
-	<ModVersion Value="0.5.3-beta.1" />
+	<ModVersion Value="0.5.3-beta.2" />
 	<GameVersion Value="1.7.*" />
 	<ChangeLog Value="First public beta." />
 	<ExternalLink Type="github" Url="https://github.com/archondigital-modding/kalye-row-buildings" />

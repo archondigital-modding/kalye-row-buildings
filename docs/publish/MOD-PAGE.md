@@ -4,7 +4,7 @@
 
 **Version:** 0.5.3-beta
 
-**Paradox Mods number:** 175252 (uploaded 30 Dec 2026 as Private; page version 0.5.3-beta.1 = same mod file as 0.5.3-beta with new pictures; later versions: `tools/publish.ps1 -Content <folder> -Command NewVersion`)
+**Paradox Mods number:** 175252 (first uploaded 30 Dec 2026 as Private; page version 0.5.3-beta.2 = Enhanced V5 models, Fernando's lightbox sign, in-game pictures; later versions: `tools/publish.ps1 -Content <folder> -Command NewVersion`)
 
 **Short description:** Manila street frontage: concrete row buildings with shops below and homes above, in a zone of their own. With a disco, a supermarket and an art deco club to place by hand.
 
@@ -61,6 +61,6 @@ All shops, hotels, clubs, offices and buildings on the signs are made up. Some a
 
 ## Before the first upload
 
-- Thumbnail and screenshots in `Mod/Properties/` are in-game pictures taken 30 Dec 2026 from the subscribed copy (Northway 2 test city).
+- Thumbnail and screenshots in `Mod/Properties/` are in-game pictures taken 30 Dec 2026 in the Northway 2 test city. The thumbnail is made by `tools/thumbnail.py`, in the same lockup as Eskinita, Biyahe and Karatula.
 - The menu picture of Fernando's (`Mod/Fernandos.png`) is a crop of an in-game picture; the other two are clean renders.
 - Not yet checked in the game: night lighting, the Discovery sign, cars using the garage, trucks at the Fernando's dock.

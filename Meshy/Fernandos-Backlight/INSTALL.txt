@@ -1,0 +1,14 @@
+KALYE / FERNANDO'S — WHITE BACKLIGHT • Incremental sign upgrade for Enhanced CS2 V4
+Original Kalye: archondigital / https://github.com/archondigital-modding/kalye-row-buildings
+Base revision: 588ca679d1f2ff8ef00a23e767314c8ae6972b1e. Lettering from the author's supplied sign. Source patch: GPL-3.0. See LICENSE.md and GPL-3.0.txt.
+
+This is an overlay, not a DLL. Use the V4 checkout and keep a backup. It contains no club registration, garage, fence or supermarket-building replacement. No other lighting, parking, name or lot data changes. The preview models are separate; do NOT import them as extra assets.
+
+1. Merge Assets/ from this package into the matching V4 source Assets/. Replace all three KLYMart02N_6x6 FBX files AND its settings.json. Add the sibling KLYFernandos/ folder containing the two small dedicated material maps. Keep KLYNeon/ unchanged: its normal and mask maps remain shared. Do not mix old FBXs with the new material references. Do not rerun build_kit.py afterwards without restoring this overlay.
+2. Reimport the existing KLYMart02N_6x6 sign with its LODs and updated maps through your normal CS2 asset import workflow. Replace the old sign, not a new duplicate. Preserve its name and confirm the imported material is using KLYFernandos_BaseColor and KLYFernandos_Emissive. Only the white diffuser should light up. The raised letters, apostrophe, outside border and sidewalls must be dark navy.
+3. From the checkout root (with the patch copied there):
+   git apply --check Fernandos-Backlight.patch
+   git apply Fernandos-Backlight.patch
+   Stop on a conflict. The patch works with or without Discovery's VIP garage and Fernando's optional rear-access source patches. Rebuild Mod/Kalye.csproj with the game's matching Cities2_Data/Managed path, then deploy your rebuilt Kalye.dll in place of the current one. Do not install two copies of Kalye.
+4. On a test map, inspect a fresh placement in daylight, after dark, from the original screenshot distance and while zooming through the LODs. Check the blue letters remain readable against the white backing, and that the shop windows and other neon signs are unchanged. The Fernando-only setting 'backingGlow' in StreetSystem.Dim starts at 0.01f, down from 0.05f. To tune this change just backingGlow and rebuild. The shared Glow constant stays unchanged. This is an initial in-game test value, not a measured brightness reduction or a guarantee about bloom. This package was checked for patch application and file correctness, not compiled or tested in CS2.
+5. Rollback: reverse the patch with git apply -R Fernandos-Backlight.patch, restore the original V4 KLYMart02N_6x6 folder including settings, reimport that sign and redeploy the original build.
