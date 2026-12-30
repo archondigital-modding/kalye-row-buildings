@@ -7,7 +7,8 @@
     <TargetFramework>net48</TargetFramework>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
-    <ManagedPath Condition="'$(ManagedPath)' == ''">X:\SteamLibrary\steamapps\common\Cities Skylines II\Cities2_Data\Managed</ManagedPath>
+    <!-- CSII_MANAGEDPATH is set by the game's modding toolchain (Options > Modding). -->
+    <ManagedPath Condition="'$(ManagedPath)' == ''">$(CSII_MANAGEDPATH)</ManagedPath>
     <!-- The game's own mscorlib, not the desktop .NET Framework one. -->
     <FrameworkPathOverride>$(ManagedPath)</FrameworkPathOverride>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>

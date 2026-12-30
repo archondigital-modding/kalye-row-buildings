@@ -3,7 +3,7 @@
 Manila street frontage for Cities: Skylines II: concrete row buildings of three to seven floors, shops below and homes above, some of them half warehouse.
 They stand on their own. Place them along the street first, then let a settlement such as [Eskinita](https://github.com/archondigital-modding/eskinita) grow behind them.
 
-**Version 0.5.3-beta** for Cities: Skylines II 1.7. [SECURITY.md](SECURITY.md) says what the mod can and cannot do.
+**Version 0.5.3-beta.2** for Cities: Skylines II 1.7. [SECURITY.md](SECURITY.md) says what the mod can and cannot do.
 
 ![Club Nouveau, Discovery and Fernando's at dusk](Mod/Properties/Screenshots/01-signature-buildings-dusk.jpg)
 ![Discovery at night](Mod/Properties/Screenshots/02-discovery-night.jpg)
@@ -74,7 +74,7 @@ They stand on their own. Place them along the street first, then let a settlemen
 | `KLYDaan01L`, `R_1x2` | open driveway beside a building | | | under 100 near |
 | `KLYLikod01` to `38` | backyards, see below | | | 56 to 5,530 near |
 
-The numbers at the end of a name are the lot in 8 m cells, width x depth. All 66 buildings and 38 backyards share one 4096 texture, `KLYAtlas`. For a quarter of the texture memory, replace the four files in `Assets/KLYAtlas` with those in `KLYAtlas-2048` before importing.
+The numbers at the end of a name are the lot in 8 m cells, width x depth. All 66 buildings and 38 backyards share one 2048 texture, `KLYAtlas`.
 
 ## Three to place by hand
 
@@ -188,7 +188,7 @@ The numbers are at the top of `Mod/StreetSystem.cs`. The zone is copied from the
 
 ## Install
 
-**From Paradox Mods:** mod number 175252. The page is private while it is being checked; see `docs/publish/MOD-PAGE.md`.
+**From Paradox Mods:** "Kalye: Manila Row Buildings", mod number 175252. Subscribe to it in the game's Paradox Mods menu.
 
 **By hand, for testing:**
 
